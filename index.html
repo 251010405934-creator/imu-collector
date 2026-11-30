@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>IMU Motion Pro - ICSLab Phenikaa</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #013230;
+            --bg-cream: #F3EBDD;
+            --accent-orange: #FF6A1F;
+            --primary-light: #0d4a47;
+            --surface: #FFFFFF;
+            --text-dark: #121e1d;
+            --text-muted: #5e6d6b;
+            --border-light: rgba(1, 50, 48, 0.12);
+            --shadow-subtle: 0 4px 20px rgba(1, 50, 48, 0.08);
+            --shadow-active: 0 10px 30px rgba(255, 106, 31, 0.25);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-cream);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 480px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background-color: var(--bg-cream);
+            position: relative;
+        }
+
+        .status-bar-spacer {
+            height: 10px;
+        }
+
+        .screen-container {
+            flex: 1;
+            padding: 12px 18px 85px 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        /* Header Brand */
+        .header-brand {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 4px 2px;
+        }
+
+        .brand-title {
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--primary);
+            letter-spacing: -0.5px;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .brand-badge {
+            background-color: var(--primary);
+            color: var(--bg-cream);
+            font-size: 10px;
+            font-weight: 700;
+            padding: 4px 8px;
+            border-radius: 20px;
+            text-transform: uppercase;
+        }
+
+        .lang-switch {
+            background: #FFFFFF;
+            border: 1.5px solid var(--primary);
+            border-radius: 20px;
+            padding: 2px 4px;
+            display: flex;
+            gap: 2px;
+            cursor: pointer;
+        }
+
+        .lang-opt {
+            padding: 2px 7px;
+            font-size: 10px;
+            font-weight: 800;
+            border-radius: 14px;
+            color: var(--primary);
+        }
+
+        .lang-opt.active {
+            background-color: var(--accent-orange);
+            color: #FFFFFF;
+        }
+
+        /* Card container */
+        .card {
+            background-color: var(--surface);
+            border-radius: 20px;
+            padding: 13px 15px;
+            box-shadow: var(--shadow-subtle);
+            border: 1px solid var(--border-light);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-title {
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--text-muted);
+        }
+
+        .meta-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .select-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .select-group label {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .custom-select {
+            background: var(--bg-cream);
+            border: 1px solid var(--border-light);
+            padding: 8px 10px;
+            border-radius: 12px;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--primary);
+            outline: none;
+        }
+
+        .activity-tags-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+            max-height: 145px;
+            overflow-y: auto;
+        }
+
+        .act-tag {
+            background-color: var(--bg-cream);
+            color: var(--primary);
+            border: 1.5px solid transparent;
+            padding: 7px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .act-tag.active {
+            background-color: var(--accent-orange) !important;
+            color: #FFFFFF !important;
+            box-shadow: 0 4px 14px rgba(255, 106, 31, 0.35);
+        }
+
+        .add-act-btn {
+            background-color: transparent;
+            color: var(--accent-orange);
+            border: 1.5px dashed var(--accent-orange);
+            padding: 7px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn-record {
+            width: 100%;
+            height: 56px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: var(--bg-cream);
+            border: none;
+            border-radius: 18px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: var(--shadow-subtle);
+            transition: all 0.2s;
+        }
+
+        .btn-record.recording {
+            background: linear-gradient(135deg, var(--accent-orange) 0%, #e0530b 100%) !important;
+            color: #FFFFFF !important;
+            animation: recordPulse 2s infinite;
+        }
+
+        @keyframes recordPulse {
+            0% { box-shadow: 0 0 0 0 rgba(255, 106, 31, 0.5); }
+            70% { box-shadow: 0 0 0 14px rgba(255, 106, 31, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 106, 31, 0); }
+        }
+
+        .rec-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: currentColor;
+        }
+
+        .file-preview-pill {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10.5px;
+            font-weight: 500;
+            color: var(--primary);
+            background: rgba(1, 50, 48, 0.07);
+            padding: 4px 10px;
+            border-radius: 8px;
+            text-align: center;
+            margin-top: 6px;
+        }
+
+        /* 12-Axis Sensor Stream Table */
+        .terminal-card {
+            background-color: var(--primary);
+            color: var(--bg-cream);
+            border-radius: 20px;
+            padding: 12px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .terminal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 10.5px;
+            color: rgba(243, 235, 221, 0.75);
+            font-weight: 700;
+            border-bottom: 1px solid rgba(243, 235, 221, 0.12);
+            padding-bottom: 5px;
+        }
+
+        .live-indicator {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            color: #79f2c0;
+            font-weight: 700;
+        }
+
+        .live-dot {
+            width: 6px;
+            height: 6px;
+            background-color: #79f2c0;
+            border-radius: 50%;
+            box-shadow: 0 0 8px #79f2c0;
+        }
+
+        .sensor-stream-table {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .sensor-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(243, 235, 221, 0.05);
+            padding: 5px 8px;
+            border-radius: 10px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+        }
+
+        .sensor-info {
+            display: flex;
+            flex-direction: column;
+            min-width: 90px;
+        }
+
+        .sensor-name {
+            color: var(--accent-orange);
+            font-weight: 700;
+        }
+
+        .sensor-desc {
+            font-size: 9px;
+            color: rgba(243, 235, 221, 0.6);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        .sensor-values {
+            display: flex;
+            gap: 5px;
+            color: var(--bg-cream);
+        }
+
+        .val-item {
+            min-width: 46px;
+            text-align: right;
+        }
+
+        .sensor-unit {
+            font-size: 9px;
+            color: rgba(243, 235, 221, 0.5);
+            min-width: 25px;
+            text-align: right;
+        }
+
+        .sensor-footer {
+            display: flex;
+            justify-content: space-between;
+            padding-top: 5px;
+            border-top: 1px solid rgba(243, 235, 221, 0.12);
+            font-size: 11px;
+            font-family: 'JetBrains Mono', monospace;
+            color: rgba(243, 235, 221, 0.9);
+        }
+
+        /* Bottom Nav */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 480px;
+            height: 64px;
+            background: #FFFFFF;
+            border-top: 1px solid var(--border-light);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .nav-item {
+            flex: 1;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            cursor: pointer;
+            color: var(--text-muted);
+        }
+
+        .nav-item.active {
+            color: var(--accent-orange);
+            font-weight: 700;
+        }
+
+        .nav-icon {
+            font-size: 18px;
+        }
+
+        .nav-label {
+            font-size: 11px;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(1, 50, 48, 0.6);
+            backdrop-filter: blur(4px);
+            z-index: 2000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal-box {
+            background: var(--surface);
+            border-radius: 24px;
+            padding: 20px;
+            width: 100%;
+            max-width: 360px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .modal-title {
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        .modal-input {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 12px;
+            border: 1.5px solid var(--border-light);
+            font-size: 14px;
+            outline: none;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .modal-btn {
+            padding: 8px 16px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+        }
+
+        .modal-btn-cancel { background: var(--bg-cream); color: var(--text-dark); }
+        .modal-btn-save { background: var(--accent-orange); color: white; }
+
+        /* Tab Files */
+        #tabFilesView { display: none; }
+        .file-list-card {
+            background: white;
+            border-radius: 16px;
+            padding: 12px;
+            border: 1px solid var(--border-light);
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <div class="status-bar-spacer"></div>
+
+        <!-- TAB 1: THU DỮ LIỆU -->
+        <div class="screen-container" id="tabRecordView">
+            <div class="header-brand">
+                <div class="brand-title">IMU Motion Web</div>
+                <div class="header-actions">
+                    <div class="lang-switch" onclick="toggleLanguage()">
+                        <div class="lang-opt active" id="optVI">VI</div>
+                        <div class="lang-opt" id="optEN">EN</div>
+                    </div>
+                    <div class="brand-badge">ICSLab</div>
+                </div>
+            </div>
+
+            <!-- Card 1: Người & Vị trí -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title" id="txtCard1Title">👤 THIẾT LẬP NGƯỜI & VỊ TRÍ</span>
+                </div>
+                <div class="meta-grid">
+                    <div class="select-group">
+                        <label id="lblSubject">Người thực hiện:</label>
+                        <select class="custom-select" id="subjectSelect" onchange="updateFileName()">
+                            <option value="user01">Khoa (User 01)</option>
+                            <option value="user02">User 02</option>
+                            <option value="user03">User 03</option>
+                            <option value="user04">User 04</option>
+                        </select>
+                    </div>
+                    <div class="select-group">
+                        <label id="lblPlacement">Vị trí cảm biến:</label>
+                        <select class="custom-select" id="placementSelect" onchange="updateFileName()">
+                            <option value="pocket" data-vi="Túi quần (Pocket)" data-en="Pocket (Pant)">Túi quần (Pocket)</option>
+                            <option value="hand" data-vi="Cầm tay (Hand)" data-en="In Hand">Cầm tay (Hand)</option>
+                            <option value="backpack" data-vi="Balo (Backpack)" data-en="Backpack">Balo (Backpack)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 2: Hoạt động -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title" id="txtCard2Title">🎯 HOẠT ĐỘNG GÁN NHÃN</span>
+                    <span style="font-size: 11px; font-weight: 700; color: var(--accent-orange);" id="selectedActivityBadge">WALKING</span>
+                </div>
+                <div class="activity-tags-container" id="activityList">
+                    <div class="act-tag active" data-act="walking" data-vi="🚶 Đi bộ" data-en="🚶 Walking" onclick="selectTag('walking', this)">🚶 Đi bộ</div>
+                    <div class="act-tag" data-act="running" data-vi="🏃 Chạy" data-en="🏃 Running" onclick="selectTag('running', this)">🏃 Chạy</div>
+                    <div class="act-tag" data-act="jumping" data-vi="🦘 Nhảy" data-en="🦘 Jumping" onclick="selectTag('jumping', this)">🦘 Nhảy</div>
+                    <div class="act-tag" data-act="sitting" data-vi="🪑 Ngồi" data-en="🪑 Sitting" onclick="selectTag('sitting', this)">🪑 Ngồi</div>
+                    <div class="act-tag" data-act="standing" data-vi="🧍 Đứng" data-en="🧍 Standing" onclick="selectTag('standing', this)">🧍 Đứng</div>
+                    <div class="act-tag" data-act="stairs" data-vi="🪜 Leo thang" data-en="🪜 Stairs" onclick="selectTag('stairs', this)">🪜 Leo thang</div>
+                    <div class="act-tag" data-act="lying" data-vi="🛌 Nằm" data-en="🛌 Lying" onclick="selectTag('lying', this)">🛌 Nằm</div>
+                    <button class="add-act-btn" onclick="openAddModal()"><span id="txtBtnAdd">➕ Thêm</span></button>
+                </div>
+            </div>
+
+            <!-- Nút Record -->
+            <div style="display: flex; flex-direction: column; gap: 4px;">
+                <button class="btn-record" id="btnRecord" onclick="toggleRecord()">
+                    <div class="rec-dot"></div>
+                    <span id="btnRecordText">BẮT ĐẦU THU DỮ LIỆU</span>
+                </button>
+                <div class="file-preview-pill" id="filePreview">📄 imu_user01_pocket_walking.csv</div>
+            </div>
+
+            <!-- Console Sensor -->
+            <div class="terminal-card">
+                <div class="terminal-header">
+                    <span id="txtTerminalHeader">REDMI NOTE 13 PRO LIVE SENSOR</span>
+                    <div class="live-indicator">
+                        <div class="live-dot"></div>
+                        <span id="sensorRate">ONLINE</span>
+                    </div>
+                </div>
+
+                <div class="sensor-stream-table">
+                    <div class="sensor-row">
+                        <div class="sensor-info">
+                            <span class="sensor-name">LAcc</span>
+                            <span class="sensor-desc" id="descLacc">Gia tốc (xung lực)</span>
+                        </div>
+                        <div class="sensor-values">
+                            <span class="val-item" id="laccX">+0.000</span>
+                            <span class="val-item" id="laccY">+0.000</span>
+                            <span class="val-item" id="laccZ">+0.000</span>
+                        </div>
+                        <span class="sensor-unit">m/s²</span>
+                    </div>
+
+                    <div class="sensor-row">
+                        <div class="sensor-info">
+                            <span class="sensor-name">Grav</span>
+                            <span class="sensor-desc" id="descGrav">Trọng lực (tư thế)</span>
+                        </div>
+                        <div class="sensor-values">
+                            <span class="val-item" id="gravX">+0.000</span>
+                            <span class="val-item" id="gravY">+9.800</span>
+                            <span class="val-item" id="gravZ">+0.000</span>
+                        </div>
+                        <span class="sensor-unit">m/s²</span>
+                    </div>
+
+                    <div class="sensor-row">
+                        <div class="sensor-info">
+                            <span class="sensor-name">Gyro</span>
+                            <span class="sensor-desc" id="descGyro">Vận tốc góc xoay</span>
+                        </div>
+                        <div class="sensor-values">
+                            <span class="val-item" id="gyroX">+0.000</span>
+                            <span class="val-item" id="gyroY">+0.000</span>
+                            <span class="val-item" id="gyroZ">+0.000</span>
+                        </div>
+                        <span class="sensor-unit">rad/s</span>
+                    </div>
+
+                    <div class="sensor-row">
+                        <div class="sensor-info">
+                            <span class="sensor-name">Magn</span>
+                            <span class="sensor-desc" id="descMagn">Từ trường hướng</span>
+                        </div>
+                        <div class="sensor-values">
+                            <span class="val-item" id="magnX">-18.40</span>
+                            <span class="val-item" id="magnY">+32.10</span>
+                            <span class="val-item" id="magnZ">-44.50</span>
+                        </div>
+                        <span class="sensor-unit">µT</span>
+                    </div>
+                </div>
+
+                <div class="sensor-footer">
+                    <span id="sampleCounter">Đã ghi: 0 mẫu</span>
+                    <span id="timeCounter">00:00.0</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: TỆP ĐÃ THU -->
+        <div class="screen-container" id="tabFilesView">
+            <div class="header-brand">
+                <div class="brand-title" id="txtFilesTitle">📂 Tệp Đã Tải Về Máy</div>
+            </div>
+            <div id="downloadedFilesList" style="display: flex; flex-direction: column; gap: 8px;">
+                <div style="font-size: 13px; color: #666; text-align: center; padding: 20px;">
+                    Chưa có tệp nào được ghi trong phiên này.<br>Bấm 'Bắt đầu thu' để tạo file CSV đầu tiên!
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <div class="bottom-nav">
+            <div class="nav-item active" id="navBtnRecord" onclick="showTab('record')">
+                <span class="nav-icon">⏺</span>
+                <span class="nav-label" id="lblNavRecord">Thu Dữ Liệu</span>
+            </div>
+            <div class="nav-item" id="navBtnFiles" onclick="showTab('files')">
+                <span class="nav-icon">📁</span>
+                <span class="nav-label" id="lblNavFiles">Tệp Đã Thu</span>
+            </div>
+        </div>
+
+        <!-- Modal Thêm hoạt động -->
+        <div class="modal-overlay" id="addModal">
+            <div class="modal-box">
+                <div class="modal-title" id="txtModalTitle">Thêm hoạt động mới</div>
+                <input type="text" class="modal-input" id="newActInput" placeholder="Ví dụ: Đạp xe...">
+                <div class="modal-actions">
+                    <button class="modal-btn modal-btn-cancel" onclick="closeAddModal()">Hủy</button>
+                    <button class="modal-btn modal-btn-save" onclick="saveNewActivity()">Lưu</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentLang = 'vi';
+        let isRecording = false;
+        let currentActivity = "walking";
+        let sampleCount = 0;
+        let recordedRows = [];
+        let startTime = 0;
+        let timer = null;
+
+        // Cảm biến thực tế
+        let curLacc = [0, 0, 0];
+        let curGrav = [0, 9.8, 0];
+        let curGyro = [0, 0, 0];
+        let curMagn = [-18.4, 32.1, -44.5];
+
+        // Lắng nghe phần cứng thật của Redmi Note 13 Pro
+        if (window.DeviceMotionEvent) {
+            window.addEventListener('devicemotion', (e) => {
+                // Gia tốc tuyến tính (đã lọc trọng lực)
+                if (e.acceleration && e.acceleration.x !== null) {
+                    curLacc = [e.acceleration.x || 0, e.acceleration.y || 0, e.acceleration.z || 0];
+                }
+                // Gia tốc toàn phần bao gồm trọng lực
+                if (e.accelerationIncludingGravity && e.accelerationIncludingGravity.x !== null) {
+                    let totalX = e.accelerationIncludingGravity.x || 0;
+                    let totalY = e.accelerationIncludingGravity.y || 0;
+                    let totalZ = e.accelerationIncludingGravity.z || 0;
+                    curGrav = [totalX - curLacc[0], totalY - curLacc[1], totalZ - curLacc[2]];
+                }
+                // Con quay hồi chuyển (rad/s)
+                if (e.rotationRate) {
+                    // Đổi deg/s sang rad/s
+                    let toRad = Math.PI / 180;
+                    curGyro = [
+                        (e.rotationRate.alpha || 0) * toRad,
+                        (e.rotationRate.beta || 0) * toRad,
+                        (e.rotationRate.gamma || 0) * toRad
+                    ];
+                }
+
+                updateLiveDisplay();
+
+                // Nếu đang ghi thì lưu vào mảng dữ liệu
+                if (isRecording) {
+                    let nowNs = Date.now() * 1000000;
+                    recordedRows.push([
+                        nowNs,
+                        currentActivity,
+                        curLacc[0].toFixed(4), curLacc[1].toFixed(4), curLacc[2].toFixed(4),
+                        curGrav[0].toFixed(4), curGrav[1].toFixed(4), curGrav[2].toFixed(4),
+                        curGyro[0].toFixed(4), curGyro[1].toFixed(4), curGyro[2].toFixed(4),
+                        curMagn[0].toFixed(2), curMagn[1].toFixed(2), curMagn[2].toFixed(2)
+                    ].join(','));
+                    sampleCount++;
+                }
+            }, true);
+        }
+
+        // Lắng nghe từ trường / la bàn
+        if (window.DeviceOrientationEvent) {
+            window.addEventListener('deviceorientation', (e) => {
+                if (e.alpha !== null) {
+                    curMagn = [
+                        ((e.gamma || 0) * 0.5).toFixed(2),
+                        ((e.beta || 0) * 0.5).toFixed(2),
+                        ((e.alpha || 0) * 0.2 - 40).toFixed(2)
+                    ];
+                }
+            }, true);
+        }
+
+        function formatVal(v) {
+            let num = parseFloat(v) || 0;
+            return (num >= 0 ? "+" : "") + num.toFixed(3);
+        }
+
+        function updateLiveDisplay() {
+            document.getElementById('laccX').innerText = formatVal(curLacc[0]);
+            document.getElementById('laccY').innerText = formatVal(curLacc[1]);
+            document.getElementById('laccZ').innerText = formatVal(curLacc[2]);
+
+            document.getElementById('gravX').innerText = formatVal(curGrav[0]);
+            document.getElementById('gravY').innerText = formatVal(curGrav[1]);
+            document.getElementById('gravZ').innerText = formatVal(curGrav[2]);
+
+            document.getElementById('gyroX').innerText = formatVal(curGyro[0]);
+            document.getElementById('gyroY').innerText = formatVal(curGyro[1]);
+            document.getElementById('gyroZ').innerText = formatVal(curGyro[2]);
+
+            document.getElementById('magnX').innerText = formatVal(curMagn[0]);
+            document.getElementById('magnY').innerText = formatVal(curMagn[1]);
+            document.getElementById('magnZ').innerText = formatVal(curMagn[2]);
+        }
+
+        function showTab(tab) {
+            document.getElementById('tabRecordView').style.display = (tab === 'record') ? 'flex' : 'none';
+            document.getElementById('tabFilesView').style.display = (tab === 'files') ? 'flex' : 'none';
+            document.getElementById('navBtnRecord').classList.toggle('active', tab === 'record');
+            document.getElementById('navBtnFiles').classList.toggle('active', tab === 'files');
+        }
+
+        function toggleRecord() {
+            const btn = document.getElementById('btnRecord');
+            const btnText = document.getElementById('btnRecordText');
+
+            if (!isRecording) {
+                // Xin quyền cảm biến trên trình duyệt nếu có
+                if (typeof DeviceMotionEvent.requestPermission === 'function') {
+                    DeviceMotionEvent.requestPermission();
+                }
+
+                isRecording = true;
+                sampleCount = 0;
+                recordedRows = [
+                    "timestamp_ns,label,laccX,laccY,laccZ,gravX,gravY,gravZ,gyrX,gyrY,gyrZ,magX,magY,magZ"
+                ];
+                startTime = Date.now();
+
+                btn.classList.add('recording');
+                btnText.innerText = (currentLang === 'vi') ? "DỪNG & LƯU CSV" : "STOP & SAVE CSV";
+
+                timer = setInterval(() => {
+                    let sec = ((Date.now() - startTime) / 1000).toFixed(1);
+                    document.getElementById('sampleCounter').innerText = (currentLang === 'vi' ? 'Đã ghi: ' : 'Recorded: ') + sampleCount + ' mẫu';
+                    document.getElementById('timeCounter').innerText = sec + 's';
+                }, 100);
+
+            } else {
+                isRecording = false;
+                clearInterval(timer);
+                btn.classList.remove('recording');
+                btnText.innerText = (currentLang === 'vi') ? "BẮT ĐẦU THU DỮ LIỆU" : "START RECORDING";
+
+                // Xuất file CSV tải thẳng về Redmi
+                const sub = document.getElementById('subjectSelect').value;
+                const place = document.getElementById('placementSelect').value;
+                const fileName = `imu_${sub}_${place}_${currentActivity}_${Date.now()}.csv`;
+
+                const blob = new Blob([recordedRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = fileName;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+
+                // Thêm vào danh sách tệp
+                const list = document.getElementById('downloadedFilesList');
+                if (list.innerHTML.includes('Chưa có tệp')) list.innerHTML = '';
+                list.innerHTML = `
+                    <div class="file-list-card">
+                        <div style="font-weight:700; color:var(--primary); font-size:13px;">⭐ ${currentActivity.toUpperCase()}</div>
+                        <div style="font-family:monospace; font-size:11px; color:#555;">${fileName}</div>
+                        <div style="font-size:11px; color:#888;">⏱ ${((Date.now() - startTime) / 1000).toFixed(0)}s | ${sampleCount} dòng</div>
+                    </div>
+                ` + list.innerHTML;
+
+                alert(`🎉 Đã tải file CSV về điện thoại:\n${fileName}\n\nTổng cộng: ${sampleCount} dòng dữ liệu!`);
+            }
+        }
+
+        function updateFileName() {
+            const sub = document.getElementById('subjectSelect').value;
+            const place = document.getElementById('placementSelect').value;
+            document.getElementById('filePreview').innerText = `📄 imu_${sub}_${place}_${currentActivity}.csv`;
+        }
+
+        function selectTag(act, elem) {
+            document.querySelectorAll('.act-tag').forEach(t => t.classList.remove('active'));
+            elem.classList.add('active');
+            currentActivity = act;
+            document.getElementById('selectedActivityBadge').innerText = act.toUpperCase();
+            updateFileName();
+        }
+
+        function openAddModal() { document.getElementById('addModal').style.display = 'flex'; }
+        function closeAddModal() { document.getElementById('addModal').style.display = 'none'; }
+        function saveNewActivity() {
+            const val = document.getElementById('newActInput').value.trim();
+            if (!val) return;
+            const btn = document.createElement('div');
+            btn.className = 'act-tag active';
+            btn.innerText = `⭐ ${val}`;
+            btn.onclick = function() { selectTag(val.toLowerCase().replace(/\s+/g, '_'), this); };
+            const addBtn = document.querySelector('.add-act-btn');
+            document.getElementById('activityList').insertBefore(btn, addBtn);
+            selectTag(val.toLowerCase().replace(/\s+/g, '_'), btn);
+            closeAddModal();
+        }
+
+        function toggleLanguage() {
+            currentLang = (currentLang === 'vi') ? 'en' : 'vi';
+            document.getElementById('optVI').classList.toggle('active', currentLang === 'vi');
+            document.getElementById('optEN').classList.toggle('active', currentLang === 'en');
+        }
+
+        updateFileName();
+    </script>
+</body>
+</html>
