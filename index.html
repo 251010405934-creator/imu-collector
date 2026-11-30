@@ -58,13 +58,12 @@
             gap: 14px;
         }
 
-        /* Header với hoạt động đang chọn ở bên trái + menu góc trên bên phải */
+        /* Header: Bên trái hiển thị hoạt động đang chọn (chạm vào cũng mở menu) + Góc phải nút 3 gạch ☰ và VI/EN */
         .header-brand {
             display: flex;
             align-items: center;
             justify-content: space-between;
             padding: 4px 2px;
-            position: relative;
             gap: 10px;
         }
 
@@ -74,6 +73,14 @@
             gap: 2px;
             min-width: 0;
             flex: 1;
+            cursor: pointer;
+            padding: 4px 8px 4px 2px;
+            border-radius: 12px;
+            transition: opacity 0.2s;
+        }
+
+        .brand-left:active {
+            opacity: 0.75;
         }
 
         .brand-title {
@@ -128,123 +135,42 @@
             color: #FFFFFF;
         }
 
-        /* Nút Menu hoạt động góc trên cùng bên phải */
-        .menu-trigger-btn {
+        /* Nút 3 gạch ☰ chọn hành động góc trên cùng bên phải */
+        .hamburger-btn {
             background-color: var(--primary);
             color: var(--bg-cream);
-            border: none;
+            border: 1.5px solid var(--primary);
             border-radius: 14px;
-            padding: 8px 12px;
+            padding: 8px 13px;
             font-family: inherit;
-            font-size: 12px;
-            font-weight: 700;
             cursor: pointer;
             display: flex;
             align-items: center;
-            gap: 6px;
+            gap: 7px;
             box-shadow: var(--shadow-subtle);
             transition: all 0.2s;
         }
 
-        .menu-trigger-btn:active {
-            transform: scale(0.96);
+        .hamburger-btn:hover {
+            background-color: var(--primary-light);
         }
 
-        .menu-trigger-btn.open {
+        .hamburger-btn:active {
+            transform: scale(0.95);
             background-color: var(--accent-orange);
-            color: #FFFFFF;
+            border-color: var(--accent-orange);
         }
 
-        /* Dropdown Menu xổ xuống từ góc trên bên phải */
-        .activity-dropdown-backdrop {
-            position: fixed;
-            inset: 0;
-            background: rgba(1, 50, 48, 0.25);
-            backdrop-filter: blur(2px);
-            z-index: 1500;
-            display: none;
+        .hamburger-icon {
+            font-size: 18px;
+            line-height: 1;
+            font-weight: 900;
         }
 
-        .activity-dropdown-menu {
-            position: fixed;
-            top: 68px;
-            right: max(18px, calc(50% - 222px));
-            width: 245px;
-            background: var(--surface);
-            border-radius: 20px;
-            border: 1px solid var(--border-light);
-            box-shadow: 0 18px 45px rgba(1, 50, 48, 0.22);
-            padding: 10px;
-            z-index: 1600;
-            display: none;
-            flex-direction: column;
-            gap: 5px;
-            max-height: 70vh;
-            overflow-y: auto;
-            animation: dropIn 0.18s ease-out;
-        }
-
-        @keyframes dropIn {
-            from { opacity: 0; transform: translateY(-8px) scale(0.97); }
-            to { opacity: 1; transform: translateY(0) scale(1); }
-        }
-
-        .dropdown-header {
-            font-size: 10.5px;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.8px;
-            color: var(--text-muted);
-            padding: 6px 10px 4px 10px;
-        }
-
-        .dropdown-item {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 10px 12px;
-            border-radius: 12px;
-            font-size: 13.5px;
-            font-weight: 600;
-            color: var(--primary);
-            cursor: pointer;
-            transition: all 0.15s;
-        }
-
-        .dropdown-item:hover {
-            background-color: var(--bg-cream);
-        }
-
-        .dropdown-item.active {
-            background-color: var(--accent-orange);
-            color: #FFFFFF;
-        }
-
-        .dropdown-check {
+        .hamburger-label {
             font-size: 12px;
-            font-weight: 800;
-        }
-
-        .dropdown-divider {
-            height: 1px;
-            background: var(--border-light);
-            margin: 4px 6px;
-        }
-
-        .dropdown-add-btn {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            padding: 10px 12px;
-            border-radius: 12px;
-            border: 1.5px dashed var(--accent-orange);
-            background: rgba(255, 106, 31, 0.06);
-            color: var(--accent-orange);
-            font-family: inherit;
-            font-size: 13px;
             font-weight: 700;
-            cursor: pointer;
+            letter-spacing: 0.3px;
         }
 
         /* Card container */
@@ -273,36 +199,36 @@
             color: var(--text-muted);
         }
 
-        .meta-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-        }
-
         .select-group {
             display: flex;
             flex-direction: column;
-            gap: 4px;
+            gap: 6px;
         }
 
         .select-group label {
-            font-size: 11px;
+            font-size: 12px;
             font-weight: 600;
             color: var(--primary);
         }
 
         .custom-select {
             background: var(--bg-cream);
-            border: 1px solid var(--border-light);
-            padding: 9px 10px;
-            border-radius: 12px;
+            border: 1.5px solid var(--border-light);
+            padding: 11px 12px;
+            border-radius: 14px;
             font-family: inherit;
-            font-size: 13px;
+            font-size: 14px;
             font-weight: 600;
             color: var(--primary);
             outline: none;
+            width: 100%;
         }
 
+        .custom-select:focus {
+            border-color: var(--accent-orange);
+        }
+
+        /* Nút Bắt đầu thu / Dừng thu */
         .btn-record {
             width: 100%;
             height: 58px;
@@ -342,17 +268,18 @@
 
         .file-preview-pill {
             font-family: 'JetBrains Mono', monospace;
-            font-size: 10.5px;
+            font-size: 11px;
             font-weight: 500;
             color: var(--primary);
             background: rgba(1, 50, 48, 0.07);
-            padding: 5px 10px;
-            border-radius: 8px;
+            padding: 6px 12px;
+            border-radius: 10px;
             text-align: center;
-            margin-top: 6px;
+            margin-top: 4px;
+            word-break: break-all;
         }
 
-        /* 3 Cảm Biến Riêng Biệt + Hiển Thị Thời Gian Rõ Ràng */
+        /* 3 Cảm Biến Riêng Biệt (LAcc, Gyro, Magn) + Hiển Thị Thời Gian Thu */
         .terminal-card {
             background-color: var(--primary);
             color: var(--bg-cream);
@@ -607,50 +534,209 @@
             cursor: pointer;
         }
 
-        /* Modal */
-        .modal-overlay {
+        /* =======================================================
+           BẢNG CHỌN HOẠT ĐỘNG (ACTION DRAWER / MODAL KHI BẤM ☰)
+           ======================================================= */
+        .drawer-overlay {
             position: fixed;
-            top: 0; left: 0; right: 0; bottom: 0;
+            inset: 0;
             background: rgba(1, 50, 48, 0.6);
             backdrop-filter: blur(4px);
             z-index: 2000;
             display: none;
             justify-content: center;
-            align-items: center;
-            padding: 20px;
+            align-items: flex-end;
         }
 
-        .modal-box {
-            background: var(--surface);
-            border-radius: 24px;
-            padding: 20px;
+        .drawer-sheet {
             width: 100%;
-            max-width: 360px;
+            max-width: 480px;
+            background: var(--surface);
+            border-radius: 28px 28px 0 0;
+            padding: 20px 18px 30px 18px;
+            box-shadow: 0 -10px 40px rgba(1, 50, 48, 0.25);
             display: flex;
             flex-direction: column;
-            gap: 12px;
+            gap: 14px;
+            max-height: 85vh;
+            overflow-y: auto;
+            animation: drawerSlideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);
         }
 
-        .modal-title { font-size: 16px; font-weight: 800; color: var(--primary); }
-        .modal-input {
-            width: 100%;
+        @keyframes drawerSlideUp {
+            from { transform: translateY(100%); }
+            to { transform: translateY(0); }
+        }
+
+        .drawer-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-light);
+            padding-bottom: 12px;
+        }
+
+        .drawer-title-group {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .drawer-title {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        .drawer-subtitle {
+            font-size: 11.5px;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .drawer-close-btn {
+            background: var(--bg-cream);
+            border: none;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--primary);
+            cursor: pointer;
+        }
+
+        /* Lưới các hoạt động trong bảng chọn */
+        .activities-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            padding: 4px 0;
+        }
+
+        .activity-card {
+            background: var(--bg-cream);
+            border: 2px solid transparent;
+            border-radius: 16px;
+            padding: 12px 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .activity-card:hover {
+            border-color: rgba(1, 50, 48, 0.2);
+        }
+
+        .activity-card:active {
+            transform: scale(0.97);
+        }
+
+        .activity-card.active {
+            background: #FFFFFF;
+            border-color: var(--accent-orange);
+            box-shadow: 0 4px 16px rgba(255, 106, 31, 0.2);
+        }
+
+        .act-icon {
+            font-size: 24px;
+            line-height: 1;
+        }
+
+        .act-info {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .act-name {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .activity-card.active .act-name {
+            color: var(--accent-orange);
+        }
+
+        .act-check {
+            font-size: 10px;
+            font-weight: 800;
+            color: var(--accent-orange);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Form nhập thêm hoạt động mới ngay trong drawer */
+        .add-activity-box {
+            background: #F9F7F2;
+            border: 1.5px dashed var(--accent-orange);
+            border-radius: 18px;
+            padding: 12px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .add-act-title {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--accent-orange);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .add-act-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        .add-act-input {
+            flex: 1;
             padding: 10px 12px;
             border-radius: 12px;
-            border: 1.5px solid var(--border-light);
-            font-size: 14px;
+            border: 1px solid var(--border-light);
+            background: #FFFFFF;
+            font-family: inherit;
+            font-size: 13px;
+            color: var(--primary);
             outline: none;
         }
-        .modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
-        .modal-btn {
-            padding: 8px 16px;
-            border-radius: 10px;
+
+        .add-act-input:focus {
+            border-color: var(--accent-orange);
+        }
+
+        .btn-add-act {
+            background-color: var(--accent-orange);
+            color: #FFFFFF;
+            border: none;
+            padding: 0 16px;
+            border-radius: 12px;
+            font-family: inherit;
             font-size: 13px;
             font-weight: 700;
             cursor: pointer;
-            border: none;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 4px;
         }
-        .modal-btn-cancel { background: var(--bg-cream); color: var(--text-dark); }
-        .modal-btn-save { background: var(--accent-orange); color: white; }
+
+        .btn-add-act:active {
+            transform: scale(0.96);
+        }
     </style>
 </head>
 <body>
@@ -660,9 +746,9 @@
 
         <!-- TAB 1: THU DỮ LIỆU -->
         <div class="screen-container" id="tabRecordView">
-            <!-- Header: Bên trái hiển thị Hoạt động đang chọn (thay thế IMU Motion Web), góc phải là VI/EN + Menu chọn hoạt động -->
+            <!-- Header: Bên trái hiển thị Hoạt động đang chọn (chạm vào sẽ mở menu), góc phải là VI/EN + Nút 3 gạch ☰ -->
             <div class="header-brand">
-                <div class="brand-left">
+                <div class="brand-left" onclick="openActivityDrawer()" title="Bấm để đổi hoạt động">
                     <div class="brand-title" id="topActivityTitle">🚶 Đi bộ</div>
                     <div class="brand-sub" id="topBrandSub">ICSLAB · PHENIKAA</div>
                 </div>
@@ -671,49 +757,39 @@
                         <div class="lang-opt active" id="optVI">VI</div>
                         <div class="lang-opt" id="optEN">EN</div>
                     </div>
-                    <button class="menu-trigger-btn" id="menuTriggerBtn" onclick="toggleActivityMenu()">
-                        <span>☰</span>
-                        <span id="txtMenuBtn">Hoạt động</span>
+                    <button class="hamburger-btn" id="hamburgerBtn" onclick="openActivityDrawer()" title="Chọn hoạt động">
+                        <span class="hamburger-icon">☰</span>
+                        <span class="hamburger-label" id="txtMenuBtn">Hoạt động</span>
                     </button>
                 </div>
             </div>
 
-            <!-- Card 1: Người & Vị trí -->
+            <!-- Card: Thiết lập Người thực hiện (Đã bỏ Vị trí cảm biến theo yêu cầu) -->
             <div class="card">
                 <div class="card-header">
-                    <span class="card-title" id="txtCard1Title">👤 THIẾT LẬP NGƯỜI & VỊ TRÍ</span>
+                    <span class="card-title" id="txtCard1Title">👤 THIẾT LẬP NGƯỜI THỰC HIỆN</span>
                 </div>
-                <div class="meta-grid">
-                    <div class="select-group">
-                        <label id="lblSubject">Người thực hiện:</label>
-                        <select class="custom-select" id="subjectSelect" onchange="updateFileName()">
-                            <option value="user01">Khoa (User 01)</option>
-                            <option value="user02">User 02</option>
-                            <option value="user03">User 03</option>
-                            <option value="user04">User 04</option>
-                        </select>
-                    </div>
-                    <div class="select-group">
-                        <label id="lblPlacement">Vị trí cảm biến:</label>
-                        <select class="custom-select" id="placementSelect" onchange="updateFileName()">
-                            <option value="pocket" data-vi="Túi quần (Pocket)" data-en="Pocket (Pant)">Túi quần (Pocket)</option>
-                            <option value="hand" data-vi="Cầm tay (Hand)" data-en="In Hand">Cầm tay (Hand)</option>
-                            <option value="backpack" data-vi="Balo (Backpack)" data-en="Backpack">Balo (Backpack)</option>
-                        </select>
-                    </div>
+                <div class="select-group">
+                    <label id="lblSubject">Người thực hiện phiên thu:</label>
+                    <select class="custom-select" id="subjectSelect" onchange="updateFileName()">
+                        <option value="user01">Khoa (User 01)</option>
+                        <option value="user02">User 02</option>
+                        <option value="user03">User 03</option>
+                        <option value="user04">User 04</option>
+                    </select>
                 </div>
             </div>
 
-            <!-- Nút Record -->
+            <!-- Nút Record & Tên file mẫu -->
             <div style="display: flex; flex-direction: column; gap: 4px;">
                 <button class="btn-record" id="btnRecord" onclick="toggleRecord()">
                     <div class="rec-dot"></div>
                     <span id="btnRecordText">BẮT ĐẦU THU DỮ LIỆU</span>
                 </button>
-                <div class="file-preview-pill" id="filePreview">📄 imu_user01_pocket_walking.csv</div>
+                <div class="file-preview-pill" id="filePreview">📄 imu_user01_walking.csv</div>
             </div>
 
-            <!-- Console Sensor (3 Dòng Riêng Biệt + Thanh Thời Gian Rõ Ràng) -->
+            <!-- Console Sensor (3 Cảm Biến Riêng Biệt: LAcc, Gyro, Magn + Hiển thị thời gian rõ ràng) -->
             <div class="terminal-card">
                 <div class="terminal-header">
                     <span id="txtTerminalHeader">CẢM BIẾN · REDMI NOTE 13 PRO</span>
@@ -736,7 +812,7 @@
                 </div>
 
                 <div class="sensor-stream-table">
-                    <!-- Dòng 1: LAcc -->
+                    <!-- Dòng 1: LAcc (Linear Acceleration) -->
                     <div class="sensor-row">
                         <div class="sensor-info">
                             <span class="sensor-name">LAcc</span>
@@ -750,7 +826,7 @@
                         <span class="sensor-unit">m/s²</span>
                     </div>
 
-                    <!-- Dòng 2: Gyro -->
+                    <!-- Dòng 2: Gyro (Angular Velocity) -->
                     <div class="sensor-row">
                         <div class="sensor-info">
                             <span class="sensor-name">Gyro</span>
@@ -764,7 +840,7 @@
                         <span class="sensor-unit">rad/s</span>
                     </div>
 
-                    <!-- Dòng 3: Magn -->
+                    <!-- Dòng 3: Magn (Magnetic Field) -->
                     <div class="sensor-row">
                         <div class="sensor-info">
                             <span class="sensor-name">Magn</span>
@@ -823,25 +899,32 @@
             </div>
         </div>
 
-        <!-- Dropdown Menu Hoạt Động Góc Trên Bên Phải -->
-        <div class="activity-dropdown-backdrop" id="menuBackdrop" onclick="closeActivityMenu()"></div>
-        <div class="activity-dropdown-menu" id="activityDropdown">
-            <div class="dropdown-header" id="txtDropdownHeader">🎯 Chọn hoạt động</div>
-            <div id="dropdownItemsContainer" style="display: flex; flex-direction: column; gap: 4px;"></div>
-            <div class="dropdown-divider"></div>
-            <button class="dropdown-add-btn" onclick="openAddModalFromMenu()">
-                <span id="txtBtnAdd">➕ Thêm hoạt động mới</span>
-            </button>
-        </div>
+        <!-- BẢNG CHỌN HOẠT ĐỘNG (DRAWER KHI BẤM ☰) -->
+        <div class="drawer-overlay" id="activityDrawerOverlay" onclick="handleOverlayClick(event)">
+            <div class="drawer-sheet" id="activityDrawerSheet">
+                <div class="drawer-header">
+                    <div class="drawer-title-group">
+                        <span class="drawer-title" id="txtDrawerTitle">🎯 Chọn hoạt động</span>
+                        <span class="drawer-subtitle" id="txtDrawerSubtitle">Chạm để chọn hoặc thêm hành động mới</span>
+                    </div>
+                    <button class="drawer-close-btn" onclick="closeActivityDrawer()" title="Đóng">✕</button>
+                </div>
 
-        <!-- Modal Thêm hoạt động -->
-        <div class="modal-overlay" id="addModal">
-            <div class="modal-box">
-                <div class="modal-title" id="txtModalTitle">Thêm hoạt động mới</div>
-                <input type="text" class="modal-input" id="newActInput" placeholder="Ví dụ: Đạp xe...">
-                <div class="modal-actions">
-                    <button class="modal-btn modal-btn-cancel" id="btnModalCancel" onclick="closeAddModal()">Hủy</button>
-                    <button class="modal-btn modal-btn-save" id="btnModalSave" onclick="saveNewActivity()">Lưu</button>
+                <!-- Lưới danh sách toàn bộ các hành động -->
+                <div class="activities-grid" id="activitiesGrid"></div>
+
+                <!-- Ô thêm hành động mới trực tiếp -->
+                <div class="add-activity-box">
+                    <div class="add-act-title" id="txtAddBoxTitle">
+                        <span>➕</span>
+                        <span>Thêm hoạt động mới vào danh sách</span>
+                    </div>
+                    <div class="add-act-row">
+                        <input type="text" class="add-act-input" id="newActInput" placeholder="Ví dụ: Đạp xe, Cầu lông...">
+                        <button class="btn-add-act" onclick="saveNewActivity()">
+                            <span id="txtBtnSaveAct">Lưu & Chọn</span>
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -857,9 +940,8 @@
         let startTimeStr = "";
         let timer = null;
         let storedFiles = [];
-        let isMenuOpen = false;
 
-        // Danh sách hoạt động mặc định + có thể thêm mới
+        // Danh sách hoạt động đầy đủ + lưu hoạt động tùy chỉnh
         let activities = [
             { id: "walking",  icon: "🚶", vi: "Đi bộ",     en: "Walking" },
             { id: "running",  icon: "🏃", vi: "Chạy",      en: "Running" },
@@ -870,7 +952,7 @@
             { id: "lying",    icon: "🛌", vi: "Nằm",       en: "Lying" }
         ];
 
-        // Khôi phục tệp & hoạt động tùy chỉnh từ localStorage nếu có
+        // Khôi phục dữ liệu từ localStorage
         try {
             const saved = localStorage.getItem('icslab_imu_files');
             if (saved) storedFiles = JSON.parse(saved);
@@ -892,11 +974,13 @@
         const i18n = {
             vi: {
                 menuBtn: "Hoạt động",
-                dropdownHeader: "🎯 Chọn hoạt động",
-                card1Title: "👤 THIẾT LẬP NGƯỜI & VỊ TRÍ",
-                lblSubject: "Người thực hiện:",
-                lblPlacement: "Vị trí cảm biến:",
-                btnAdd: "➕ Thêm hoạt động mới",
+                drawerTitle: "🎯 Chọn hoạt động",
+                drawerSubtitle: "Chạm để chọn hoặc thêm hành động mới",
+                addBoxTitle: "Thêm hoạt động mới vào danh sách",
+                addInputPlaceholder: "Ví dụ: Đạp xe, Cầu lông...",
+                btnSaveAct: "Lưu & Chọn",
+                card1Title: "👤 THIẾT LẬP NGƯỜI THỰC HIỆN",
+                lblSubject: "Người thực hiện phiên thu:",
                 btnRecordStart: "BẮT ĐẦU THU DỮ LIỆU",
                 btnRecordStop: "DỪNG & LƯU",
                 terminalHeader: "CẢM BIẾN · REDMI NOTE 13 PRO",
@@ -919,20 +1003,19 @@
                 zipSub: "Đang lưu: ",
                 btnZip: "📦 TẢI FILE ZIP",
                 emptyNotice: "Chưa có tệp nào được ghi.<br>Hãy bấm 'Bắt đầu thu' ở tab trước!",
-                modalTitle: "Thêm hoạt động mới",
-                modalPlaceholder: "Ví dụ: Đạp xe...",
-                modalCancel: "Hủy",
-                modalSave: "Lưu",
+                badgeActive: "Đang chọn",
                 alertSaved: "✅ Đã ghi thành công",
                 alertCantSwitchWhileRec: "⚠️ Vui lòng bấm DỪNG thu trước khi đổi hoạt động!"
             },
             en: {
                 menuBtn: "Activity",
-                dropdownHeader: "🎯 Select Activity",
-                card1Title: "👤 SUBJECT & PLACEMENT",
-                lblSubject: "Participant:",
-                lblPlacement: "Sensor Placement:",
-                btnAdd: "➕ Add Custom Activity",
+                drawerTitle: "🎯 Select Activity",
+                drawerSubtitle: "Tap to select or add new activity",
+                addBoxTitle: "Add custom activity to list",
+                addInputPlaceholder: "E.g.: Cycling, Badminton...",
+                btnSaveAct: "Save & Pick",
+                card1Title: "👤 SUBJECT SETTING",
+                lblSubject: "Session Participant:",
                 btnRecordStart: "START RECORDING",
                 btnRecordStop: "STOP & SAVE",
                 terminalHeader: "SENSOR · REDMI NOTE 13 PRO",
@@ -955,10 +1038,7 @@
                 zipSub: "Total stored: ",
                 btnZip: "📦 DOWNLOAD ZIP",
                 emptyNotice: "No files recorded yet.<br>Click 'Start Recording' on the first tab!",
-                modalTitle: "Add Custom Activity",
-                modalPlaceholder: "E.g.: Cycling, Skipping...",
-                modalCancel: "Cancel",
-                modalSave: "Save",
+                badgeActive: "Selected",
                 alertSaved: "✅ Successfully recorded",
                 alertCantSwitchWhileRec: "⚠️ Please STOP recording before changing activity!"
             }
@@ -986,57 +1066,94 @@
         }, 1000);
         document.getElementById('clockCounter').innerText = formatClock(new Date());
 
-        // Render danh sách menu hoạt động ở góc trên bên phải
-        function renderActivityMenu() {
-            const container = document.getElementById('dropdownItemsContainer');
-            container.innerHTML = '';
+        // Render toàn bộ các hoạt động vào bảng chọn (Drawer)
+        function renderActivitiesGrid() {
+            const grid = document.getElementById('activitiesGrid');
+            grid.innerHTML = '';
+            const lang = i18n[currentLang];
+
             activities.forEach(act => {
                 const label = currentLang === 'vi' ? act.vi : act.en;
                 const isActive = act.id === currentActivity;
-                const item = document.createElement('div');
-                item.className = 'dropdown-item' + (isActive ? ' active' : '');
-                item.innerHTML = `
-                    <span>${act.icon} ${label}</span>
-                    <span class="dropdown-check">${isActive ? '✓' : ''}</span>
+
+                const card = document.createElement('div');
+                card.className = 'activity-card' + (isActive ? ' active' : '');
+                card.onclick = () => selectActivity(act.id);
+                card.innerHTML = `
+                    <span class="act-icon">${act.icon}</span>
+                    <div class="act-info">
+                        <span class="act-name">${label}</span>
+                        ${isActive ? `<span class="act-check">✓ ${lang.badgeActive}</span>` : ''}
+                    </div>
                 `;
-                item.onclick = () => selectActivityFromMenu(act.id);
-                container.appendChild(item);
+                grid.appendChild(card);
             });
+
             updateTopActivityTitle();
         }
 
+        // Cập nhật chữ trên thanh tiêu đề trên cùng thay thế cho IMU Motion Web
         function updateTopActivityTitle() {
             const act = activities.find(a => a.id === currentActivity) || activities[0];
             const label = currentLang === 'vi' ? act.vi : act.en;
-            // Thay thế chữ IMU Motion Web ở trên cùng bằng hoạt động đã chọn
             document.getElementById('topActivityTitle').innerText = `${act.icon} ${label}`;
         }
 
-        function toggleActivityMenu() {
+        // Mở Bảng Chọn Hoạt Động (Drawer) khi bấm vào ☰ hoặc bấm vào dòng tiêu đề trên cùng
+        function openActivityDrawer() {
             if (isRecording) {
                 alert(i18n[currentLang].alertCantSwitchWhileRec);
                 return;
             }
-            isMenuOpen = !isMenuOpen;
-            document.getElementById('activityDropdown').style.display = isMenuOpen ? 'flex' : 'none';
-            document.getElementById('menuBackdrop').style.display = isMenuOpen ? 'block' : 'none';
-            document.getElementById('menuTriggerBtn').classList.toggle('open', isMenuOpen);
+            renderActivitiesGrid();
+            document.getElementById('activityDrawerOverlay').style.display = 'flex';
         }
 
-        function closeActivityMenu() {
-            isMenuOpen = false;
-            document.getElementById('activityDropdown').style.display = 'none';
-            document.getElementById('menuBackdrop').style.display = 'none';
-            document.getElementById('menuTriggerBtn').classList.remove('open');
+        // Đóng Bảng Chọn
+        function closeActivityDrawer() {
+            document.getElementById('activityDrawerOverlay').style.display = 'none';
         }
 
-        function selectActivityFromMenu(actId) {
+        function handleOverlayClick(e) {
+            if (e.target.id === 'activityDrawerOverlay') {
+                closeActivityDrawer();
+            }
+        }
+
+        // Khi người dùng bấm chọn 1 hoạt động trong menu ☰
+        function selectActivity(actId) {
             currentActivity = actId;
-            renderActivityMenu();
+            renderActivitiesGrid();
             updateFileName();
-            closeActivityMenu();
+            closeActivityDrawer();
         }
 
+        // Lưu hoạt động mới người dùng tự nhập
+        function saveNewActivity() {
+            const input = document.getElementById('newActInput');
+            const val = input.value.trim();
+            if (!val) return;
+
+            const id = val.toLowerCase().replace(/[\s\W]+/g, '_');
+            const existing = activities.find(a => a.id === id);
+            if (!existing) {
+                const newAct = { id: id, icon: "⭐", vi: val, en: val };
+                activities.push(newAct);
+                try {
+                    const savedCustom = JSON.parse(localStorage.getItem('icslab_custom_acts') || '[]');
+                    savedCustom.push(newAct);
+                    localStorage.setItem('icslab_custom_acts', JSON.stringify(savedCustom));
+                } catch (e) {}
+            }
+
+            input.value = '';
+            currentActivity = id;
+            renderActivitiesGrid();
+            updateFileName();
+            closeActivityDrawer();
+        }
+
+        // Bật / tắt chuyển ngôn ngữ VI / EN
         function toggleLanguage() {
             currentLang = (currentLang === 'vi') ? 'en' : 'vi';
             document.getElementById('optVI').classList.toggle('active', currentLang === 'vi');
@@ -1047,11 +1164,14 @@
         function applyLanguage() {
             const lang = i18n[currentLang];
             document.getElementById('txtMenuBtn').innerText = lang.menuBtn;
-            document.getElementById('txtDropdownHeader').innerText = lang.dropdownHeader;
+            document.getElementById('txtDrawerTitle').innerText = lang.drawerTitle;
+            document.getElementById('txtDrawerSubtitle').innerText = lang.drawerSubtitle;
+            document.getElementById('txtAddBoxTitle').children[1].innerText = lang.addBoxTitle;
+            document.getElementById('newActInput').placeholder = lang.addInputPlaceholder;
+            document.getElementById('txtBtnSaveAct').innerText = lang.btnSaveAct;
+
             document.getElementById('txtCard1Title').innerText = lang.card1Title;
             document.getElementById('lblSubject').innerText = lang.lblSubject;
-            document.getElementById('lblPlacement').innerText = lang.lblPlacement;
-            document.getElementById('txtBtnAdd').innerText = lang.btnAdd;
 
             if (!isRecording) {
                 document.getElementById('btnRecordText').innerText = lang.btnRecordStart;
@@ -1079,16 +1199,7 @@
             document.getElementById('lblBtnZip').innerText = lang.btnZip;
             document.getElementById('emptyFilesNotice').innerHTML = lang.emptyNotice;
 
-            document.getElementById('txtModalTitle').innerText = lang.modalTitle;
-            document.getElementById('newActInput').placeholder = lang.modalPlaceholder;
-            document.getElementById('btnModalCancel').innerText = lang.modalCancel;
-            document.getElementById('btnModalSave').innerText = lang.modalSave;
-
-            document.querySelectorAll('#placementSelect option').forEach(opt => {
-                opt.innerText = opt.getAttribute(`data-${currentLang}`) || opt.innerText;
-            });
-
-            renderActivityMenu();
+            renderActivitiesGrid();
             updateSensorRateBadge();
         }
 
@@ -1173,7 +1284,7 @@
         }
 
         function showTab(tab) {
-            closeActivityMenu();
+            closeActivityDrawer();
             document.getElementById('tabRecordView').style.display = (tab === 'record') ? 'flex' : 'none';
             document.getElementById('tabFilesView').style.display = (tab === 'files') ? 'flex' : 'none';
             document.getElementById('navBtnRecord').classList.toggle('active', tab === 'record');
@@ -1229,8 +1340,7 @@
                 updateSensorRateBadge();
 
                 const sub = document.getElementById('subjectSelect').value;
-                const place = document.getElementById('placementSelect').value;
-                const fileName = `imu_${sub}_${place}_${currentActivity}_${Date.now()}.csv`;
+                const fileName = `imu_${sub}_${currentActivity}_${Date.now()}.csv`;
                 const durationSec = ((Date.now() - startTime) / 1000).toFixed(1);
 
                 storedFiles.unshift({
@@ -1340,43 +1450,11 @@
 
         function updateFileName() {
             const sub = document.getElementById('subjectSelect').value;
-            const place = document.getElementById('placementSelect').value;
-            document.getElementById('filePreview').innerText = `📄 imu_${sub}_${place}_${currentActivity}.csv`;
+            document.getElementById('filePreview').innerText = `📄 imu_${sub}_${currentActivity}.csv`;
         }
 
-        function openAddModalFromMenu() {
-            closeActivityMenu();
-            document.getElementById('addModal').style.display = 'flex';
-            document.getElementById('newActInput').focus();
-        }
-
-        function closeAddModal() {
-            document.getElementById('addModal').style.display = 'none';
-            document.getElementById('newActInput').value = '';
-        }
-
-        function saveNewActivity() {
-            const val = document.getElementById('newActInput').value.trim();
-            if (!val) return;
-            const id = val.toLowerCase().replace(/\s+/g, '_');
-            const existing = activities.find(a => a.id === id);
-            if (!existing) {
-                const newAct = { id: id, icon: "⭐", vi: val, en: val };
-                activities.push(newAct);
-                try {
-                    const savedCustom = JSON.parse(localStorage.getItem('icslab_custom_acts') || '[]');
-                    savedCustom.push(newAct);
-                    localStorage.setItem('icslab_custom_acts', JSON.stringify(savedCustom));
-                } catch (e) {}
-            }
-            currentActivity = id;
-            renderActivityMenu();
-            updateFileName();
-            closeAddModal();
-        }
-
-        // Khởi tạo giao diện ban đầu
-        renderActivityMenu();
+        // Khởi tạo giao diện
+        renderActivitiesGrid();
         updateFileName();
         document.getElementById('filesCountBadge').innerText = storedFiles.length;
     </script>
