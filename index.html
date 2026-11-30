@@ -7,6 +7,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Thư viện nén ZIP trực tiếp trên trình duyệt -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
     <style>
         :root {
             --primary: #013230;
@@ -47,9 +49,7 @@
             position: relative;
         }
 
-        .status-bar-spacer {
-            height: 10px;
-        }
+        .status-bar-spacer { height: 10px; }
 
         .screen-container {
             flex: 1;
@@ -59,7 +59,6 @@
             gap: 12px;
         }
 
-        /* Header Brand */
         .header-brand {
             display: flex;
             align-items: center;
@@ -255,7 +254,7 @@
             margin-top: 6px;
         }
 
-        /* 12-Axis Sensor Stream Table */
+        /* 3-Row Sensor Table (Đã bỏ Grav) */
         .terminal-card {
             background-color: var(--primary);
             color: var(--bg-cream);
@@ -296,7 +295,7 @@
         .sensor-stream-table {
             display: flex;
             flex-direction: column;
-            gap: 5px;
+            gap: 6px;
         }
 
         .sensor-row {
@@ -304,7 +303,7 @@
             align-items: center;
             justify-content: space-between;
             background: rgba(243, 235, 221, 0.05);
-            padding: 5px 8px;
+            padding: 6px 10px;
             border-radius: 10px;
             font-family: 'JetBrains Mono', monospace;
             font-size: 11px;
@@ -313,7 +312,7 @@
         .sensor-info {
             display: flex;
             flex-direction: column;
-            min-width: 90px;
+            min-width: 95px;
         }
 
         .sensor-name {
@@ -329,7 +328,7 @@
 
         .sensor-values {
             display: flex;
-            gap: 5px;
+            gap: 6px;
             color: var(--bg-cream);
         }
 
@@ -389,12 +388,73 @@
             font-weight: 700;
         }
 
-        .nav-icon {
-            font-size: 18px;
+        .nav-icon { font-size: 18px; }
+        .nav-label { font-size: 11px; }
+
+        /* Tab Files */
+        #tabFilesView { display: none; }
+        
+        .zip-export-card {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: var(--bg-cream);
+            border-radius: 18px;
+            padding: 14px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            box-shadow: var(--shadow-subtle);
         }
 
-        .nav-label {
+        .btn-zip-all {
+            background-color: var(--accent-orange);
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 4px 12px rgba(255, 106, 31, 0.3);
+        }
+
+        .file-list-card {
+            background: white;
+            border-radius: 16px;
+            padding: 14px;
+            border: 1px solid var(--border-light);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            box-shadow: var(--shadow-subtle);
+        }
+
+        .file-card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .file-card-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 6px;
+            border-top: 1px solid var(--border-light);
+        }
+
+        .btn-action-small {
+            background: var(--bg-cream);
+            color: var(--primary);
+            border: none;
+            padding: 5px 10px;
+            border-radius: 8px;
             font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
         }
 
         /* Modal */
@@ -421,12 +481,7 @@
             gap: 12px;
         }
 
-        .modal-title {
-            font-size: 16px;
-            font-weight: 800;
-            color: var(--primary);
-        }
-
+        .modal-title { font-size: 16px; font-weight: 800; color: var(--primary); }
         .modal-input {
             width: 100%;
             padding: 10px 12px;
@@ -435,13 +490,7 @@
             font-size: 14px;
             outline: none;
         }
-
-        .modal-actions {
-            display: flex;
-            gap: 10px;
-            justify-content: flex-end;
-        }
-
+        .modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
         .modal-btn {
             padding: 8px 16px;
             border-radius: 10px;
@@ -450,22 +499,8 @@
             cursor: pointer;
             border: none;
         }
-
         .modal-btn-cancel { background: var(--bg-cream); color: var(--text-dark); }
         .modal-btn-save { background: var(--accent-orange); color: white; }
-
-        /* Tab Files */
-        #tabFilesView { display: none; }
-        .file-list-card {
-            background: white;
-            border-radius: 16px;
-            padding: 12px;
-            border: 1px solid var(--border-light);
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-            margin-bottom: 8px;
-        }
     </style>
 </head>
 <body>
@@ -539,7 +574,7 @@
                 <div class="file-preview-pill" id="filePreview">📄 imu_user01_pocket_walking.csv</div>
             </div>
 
-            <!-- Console Sensor -->
+            <!-- Console Sensor (3 Dòng Riêng Biệt - Đã bỏ Grav) -->
             <div class="terminal-card">
                 <div class="terminal-header">
                     <span id="txtTerminalHeader">REDMI NOTE 13 PRO LIVE SENSOR</span>
@@ -550,10 +585,11 @@
                 </div>
 
                 <div class="sensor-stream-table">
+                    <!-- Dòng 1: LAcc -->
                     <div class="sensor-row">
                         <div class="sensor-info">
                             <span class="sensor-name">LAcc</span>
-                            <span class="sensor-desc" id="descLacc">Gia tốc (xung lực)</span>
+                            <span class="sensor-desc" id="descLacc">Gia tốc tuyến tính</span>
                         </div>
                         <div class="sensor-values">
                             <span class="val-item" id="laccX">+0.000</span>
@@ -563,19 +599,7 @@
                         <span class="sensor-unit">m/s²</span>
                     </div>
 
-                    <div class="sensor-row">
-                        <div class="sensor-info">
-                            <span class="sensor-name">Grav</span>
-                            <span class="sensor-desc" id="descGrav">Trọng lực (tư thế)</span>
-                        </div>
-                        <div class="sensor-values">
-                            <span class="val-item" id="gravX">+0.000</span>
-                            <span class="val-item" id="gravY">+9.800</span>
-                            <span class="val-item" id="gravZ">+0.000</span>
-                        </div>
-                        <span class="sensor-unit">m/s²</span>
-                    </div>
-
+                    <!-- Dòng 2: Gyro -->
                     <div class="sensor-row">
                         <div class="sensor-info">
                             <span class="sensor-name">Gyro</span>
@@ -589,6 +613,7 @@
                         <span class="sensor-unit">rad/s</span>
                     </div>
 
+                    <!-- Dòng 3: Magn -->
                     <div class="sensor-row">
                         <div class="sensor-info">
                             <span class="sensor-name">Magn</span>
@@ -610,14 +635,27 @@
             </div>
         </div>
 
-        <!-- TAB 2: TỆP ĐÃ THU -->
+        <!-- TAB 2: TỆP ĐÃ THU (Quản lý & Tải trọn bộ ZIP) -->
         <div class="screen-container" id="tabFilesView">
             <div class="header-brand">
-                <div class="brand-title" id="txtFilesTitle">📂 Tệp Đã Tải Về Máy</div>
+                <div class="brand-title" id="txtFilesTitle">📂 Quản Lý Tệp Đã Thu</div>
             </div>
-            <div id="downloadedFilesList" style="display: flex; flex-direction: column; gap: 8px;">
-                <div style="font-size: 13px; color: #666; text-align: center; padding: 20px;">
-                    Chưa có tệp nào được ghi trong phiên này.<br>Bấm 'Bắt đầu thu' để tạo file CSV đầu tiên!
+
+            <!-- Card Tải Toàn Bộ Dưới Dạng File ZIP -->
+            <div class="zip-export-card">
+                <div>
+                    <div style="font-weight: 800; font-size: 15px;" id="txtZipHeader">Trọn bộ dữ liệu</div>
+                    <div style="font-size: 11px; opacity: 0.8;" id="txtZipSub">Đang lưu: <span id="filesCountBadge">0</span> tệp CSV</div>
+                </div>
+                <button class="btn-zip-all" onclick="downloadAllAsZip()">
+                    <span>📦 TẢI FILE ZIP</span>
+                </button>
+            </div>
+
+            <!-- Danh sách từng tệp đã thu -->
+            <div id="savedFilesContainer" style="display: flex; flex-direction: column; gap: 10px;">
+                <div id="emptyFilesNotice" style="font-size: 13px; color: #777; text-align: center; padding: 40px 10px;">
+                    Chưa có tệp nào được ghi.<br>Hãy bấm 'Bắt đầu thu' ở tab trước!
                 </div>
             </div>
         </div>
@@ -656,29 +694,20 @@
         let startTime = 0;
         let timer = null;
 
-        // Cảm biến thực tế
+        // Bộ nhớ lưu trữ tệp trong phiên làm việc
+        let storedFiles = [];
+
+        // Dữ liệu cảm biến
         let curLacc = [0, 0, 0];
-        let curGrav = [0, 9.8, 0];
         let curGyro = [0, 0, 0];
         let curMagn = [-18.4, 32.1, -44.5];
 
-        // Lắng nghe phần cứng thật của Redmi Note 13 Pro
         if (window.DeviceMotionEvent) {
             window.addEventListener('devicemotion', (e) => {
-                // Gia tốc tuyến tính (đã lọc trọng lực)
                 if (e.acceleration && e.acceleration.x !== null) {
                     curLacc = [e.acceleration.x || 0, e.acceleration.y || 0, e.acceleration.z || 0];
                 }
-                // Gia tốc toàn phần bao gồm trọng lực
-                if (e.accelerationIncludingGravity && e.accelerationIncludingGravity.x !== null) {
-                    let totalX = e.accelerationIncludingGravity.x || 0;
-                    let totalY = e.accelerationIncludingGravity.y || 0;
-                    let totalZ = e.accelerationIncludingGravity.z || 0;
-                    curGrav = [totalX - curLacc[0], totalY - curLacc[1], totalZ - curLacc[2]];
-                }
-                // Con quay hồi chuyển (rad/s)
                 if (e.rotationRate) {
-                    // Đổi deg/s sang rad/s
                     let toRad = Math.PI / 180;
                     curGyro = [
                         (e.rotationRate.alpha || 0) * toRad,
@@ -689,14 +718,12 @@
 
                 updateLiveDisplay();
 
-                // Nếu đang ghi thì lưu vào mảng dữ liệu
                 if (isRecording) {
                     let nowNs = Date.now() * 1000000;
                     recordedRows.push([
                         nowNs,
                         currentActivity,
                         curLacc[0].toFixed(4), curLacc[1].toFixed(4), curLacc[2].toFixed(4),
-                        curGrav[0].toFixed(4), curGrav[1].toFixed(4), curGrav[2].toFixed(4),
                         curGyro[0].toFixed(4), curGyro[1].toFixed(4), curGyro[2].toFixed(4),
                         curMagn[0].toFixed(2), curMagn[1].toFixed(2), curMagn[2].toFixed(2)
                     ].join(','));
@@ -705,7 +732,6 @@
             }, true);
         }
 
-        // Lắng nghe từ trường / la bàn
         if (window.DeviceOrientationEvent) {
             window.addEventListener('deviceorientation', (e) => {
                 if (e.alpha !== null) {
@@ -728,10 +754,6 @@
             document.getElementById('laccY').innerText = formatVal(curLacc[1]);
             document.getElementById('laccZ').innerText = formatVal(curLacc[2]);
 
-            document.getElementById('gravX').innerText = formatVal(curGrav[0]);
-            document.getElementById('gravY').innerText = formatVal(curGrav[1]);
-            document.getElementById('gravZ').innerText = formatVal(curGrav[2]);
-
             document.getElementById('gyroX').innerText = formatVal(curGyro[0]);
             document.getElementById('gyroY').innerText = formatVal(curGyro[1]);
             document.getElementById('gyroZ').innerText = formatVal(curGyro[2]);
@@ -746,6 +768,7 @@
             document.getElementById('tabFilesView').style.display = (tab === 'files') ? 'flex' : 'none';
             document.getElementById('navBtnRecord').classList.toggle('active', tab === 'record');
             document.getElementById('navBtnFiles').classList.toggle('active', tab === 'files');
+            if (tab === 'files') renderFilesList();
         }
 
         function toggleRecord() {
@@ -753,20 +776,20 @@
             const btnText = document.getElementById('btnRecordText');
 
             if (!isRecording) {
-                // Xin quyền cảm biến trên trình duyệt nếu có
                 if (typeof DeviceMotionEvent.requestPermission === 'function') {
                     DeviceMotionEvent.requestPermission();
                 }
 
                 isRecording = true;
                 sampleCount = 0;
+                // Header CSV (9 trục: 3 LAcc + 3 Gyro + 3 Mag)
                 recordedRows = [
-                    "timestamp_ns,label,laccX,laccY,laccZ,gravX,gravY,gravZ,gyrX,gyrY,gyrZ,magX,magY,magZ"
+                    "timestamp_ns,label,laccX,laccY,laccZ,gyrX,gyrY,gyrZ,magX,magY,magZ"
                 ];
                 startTime = Date.now();
 
                 btn.classList.add('recording');
-                btnText.innerText = (currentLang === 'vi') ? "DỪNG & LƯU CSV" : "STOP & SAVE CSV";
+                btnText.innerText = (currentLang === 'vi') ? "DỪNG VÀ LƯU VÀO DANH SÁCH" : "STOP & SAVE TO LIST";
 
                 timer = setInterval(() => {
                     let sec = ((Date.now() - startTime) / 1000).toFixed(1);
@@ -780,33 +803,112 @@
                 btn.classList.remove('recording');
                 btnText.innerText = (currentLang === 'vi') ? "BẮT ĐẦU THU DỮ LIỆU" : "START RECORDING";
 
-                // Xuất file CSV tải thẳng về Redmi
                 const sub = document.getElementById('subjectSelect').value;
                 const place = document.getElementById('placementSelect').value;
                 const fileName = `imu_${sub}_${place}_${currentActivity}_${Date.now()}.csv`;
+                const duration = ((Date.now() - startTime) / 1000).toFixed(0);
 
-                const blob = new Blob([recordedRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
-                const url = URL.createObjectURL(blob);
+                // Lưu vào bộ nhớ tạm của app (KHÔNG tự động tải về máy gây phiền)
+                storedFiles.unshift({
+                    name: fileName,
+                    activity: currentActivity,
+                    sub: sub,
+                    samples: sampleCount,
+                    duration: duration,
+                    content: recordedRows.join('\n')
+                });
+
+                document.getElementById('filesCountBadge').innerText = storedFiles.length;
+
+                alert(`✅ Đã ghi thành công ${sampleCount} mẫu!\n👉 Tệp đã được lưu vào mục 'Tệp Đã Thu'. Bạn có thể gom tải ZIP bất cứ lúc nào!`);
+
+                sampleCount = 0;
+                document.getElementById('sampleCounter').innerText = (currentLang === 'vi' ? 'Đã ghi: ' : 'Recorded: ') + '0 mẫu';
+                document.getElementById('timeCounter').innerText = '00:00.0';
+            }
+        }
+
+        // Vẽ danh sách tệp ở Tab 2
+        function renderFilesList() {
+            const container = document.getElementById('savedFilesContainer');
+            const notice = document.getElementById('emptyFilesNotice');
+            document.getElementById('filesCountBadge').innerText = storedFiles.length;
+
+            if (storedFiles.length === 0) {
+                notice.style.display = 'block';
+                container.innerHTML = '';
+                container.appendChild(notice);
+                return;
+            }
+
+            notice.style.display = 'none';
+            container.innerHTML = '';
+
+            storedFiles.forEach((file, idx) => {
+                const card = document.createElement('div');
+                card.className = 'file-list-card';
+                card.innerHTML = `
+                    <div class="file-card-top">
+                        <div>
+                            <div style="font-weight: 800; color: var(--primary); font-size: 14px;">⭐ ${file.activity.toUpperCase()}</div>
+                            <div style="font-family: monospace; font-size: 11px; color: #555; word-break: break-all;">${file.name}</div>
+                        </div>
+                        <span style="background: rgba(255,106,31,0.12); color: var(--accent-orange); font-size: 10px; font-weight: 700; padding: 3px 7px; border-radius: 8px;">${file.sub.toUpperCase()}</span>
+                    </div>
+                    <div class="file-card-actions">
+                        <span style="font-size: 11px; color: #777;">⏱ ${file.duration}s &nbsp;|&nbsp; ${file.samples} dòng</span>
+                        <div style="display: flex; gap: 6px;">
+                            <button class="btn-action-small" onclick="downloadSingleFile(${idx})">⬇ Tải CSV</button>
+                            <button class="btn-action-small" style="color: #c62828;" onclick="deleteStoredFile(${idx})">🗑 Xóa</button>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // Tải 1 file lẻ nếu cần
+        function downloadSingleFile(idx) {
+            const file = storedFiles[idx];
+            const blob = new Blob([file.content], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = file.name;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function deleteStoredFile(idx) {
+            if (confirm("Xóa tệp này khỏi danh sách?")) {
+                storedFiles.splice(idx, 1);
+                renderFilesList();
+            }
+        }
+
+        // Tải TOÀN BỘ dạng file ZIP
+        function downloadAllAsZip() {
+            if (storedFiles.length === 0) {
+                alert("⚠️ Chưa có tệp nào để nén! Hãy thu dữ liệu trước.");
+                return;
+            }
+
+            const zip = new JSZip();
+            storedFiles.forEach(file => {
+                zip.file(file.name, file.content);
+            });
+
+            zip.generateAsync({ type: "blob" }).then(content => {
+                const url = URL.createObjectURL(content);
                 const a = document.createElement('a');
                 a.href = url;
-                a.download = fileName;
+                a.download = `icslab_imu_dataset_${Date.now()}.zip`;
                 document.body.appendChild(a);
                 a.click();
                 document.body.removeChild(a);
-
-                // Thêm vào danh sách tệp
-                const list = document.getElementById('downloadedFilesList');
-                if (list.innerHTML.includes('Chưa có tệp')) list.innerHTML = '';
-                list.innerHTML = `
-                    <div class="file-list-card">
-                        <div style="font-weight:700; color:var(--primary); font-size:13px;">⭐ ${currentActivity.toUpperCase()}</div>
-                        <div style="font-family:monospace; font-size:11px; color:#555;">${fileName}</div>
-                        <div style="font-size:11px; color:#888;">⏱ ${((Date.now() - startTime) / 1000).toFixed(0)}s | ${sampleCount} dòng</div>
-                    </div>
-                ` + list.innerHTML;
-
-                alert(`🎉 Đã tải file CSV về điện thoại:\n${fileName}\n\nTổng cộng: ${sampleCount} dòng dữ liệu!`);
-            }
+                URL.revokeObjectURL(url);
+                alert("📦 Đã nén và tải về toàn bộ dữ liệu trong file ZIP thành công!");
+            });
         }
 
         function updateFileName() {
