@@ -7,7 +7,6 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-    <!-- Thư viện nén ZIP trực tiếp trên trình duyệt -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
     <style>
         :root {
@@ -100,11 +99,12 @@
         }
 
         .lang-opt {
-            padding: 2px 7px;
+            padding: 3px 8px;
             font-size: 10px;
             font-weight: 800;
             border-radius: 14px;
             color: var(--primary);
+            transition: all 0.2s;
         }
 
         .lang-opt.active {
@@ -254,7 +254,7 @@
             margin-top: 6px;
         }
 
-        /* 3-Row Sensor Table (Đã bỏ Grav) */
+        /* 3 Cảm Biến Riêng Biệt */
         .terminal-card {
             background-color: var(--primary);
             color: var(--bg-cream);
@@ -648,7 +648,7 @@
                     <div style="font-size: 11px; opacity: 0.8;" id="txtZipSub">Đang lưu: <span id="filesCountBadge">0</span> tệp CSV</div>
                 </div>
                 <button class="btn-zip-all" onclick="downloadAllAsZip()">
-                    <span>📦 TẢI FILE ZIP</span>
+                    <span id="lblBtnZip">📦 TẢI FILE ZIP</span>
                 </button>
             </div>
 
@@ -678,8 +678,8 @@
                 <div class="modal-title" id="txtModalTitle">Thêm hoạt động mới</div>
                 <input type="text" class="modal-input" id="newActInput" placeholder="Ví dụ: Đạp xe...">
                 <div class="modal-actions">
-                    <button class="modal-btn modal-btn-cancel" onclick="closeAddModal()">Hủy</button>
-                    <button class="modal-btn modal-btn-save" onclick="saveNewActivity()">Lưu</button>
+                    <button class="modal-btn modal-btn-cancel" id="btnModalCancel" onclick="closeAddModal()">Hủy</button>
+                    <button class="modal-btn modal-btn-save" id="btnModalSave" onclick="saveNewActivity()">Lưu</button>
                 </div>
             </div>
         </div>
@@ -693,11 +693,115 @@
         let recordedRows = [];
         let startTime = 0;
         let timer = null;
-
-        // Bộ nhớ lưu trữ tệp trong phiên làm việc
         let storedFiles = [];
 
-        // Dữ liệu cảm biến
+        const i18n = {
+            vi: {
+                card1Title: "👤 THIẾT LẬP NGƯỜI & VỊ TRÍ",
+                lblSubject: "Người thực hiện:",
+                lblPlacement: "Vị trí cảm biến:",
+                card2Title: "🎯 HOẠT ĐỘNG GÁN NHÃN",
+                btnAdd: "➕ Thêm",
+                btnRecordStart: "BẮT ĐẦU THU DỮ LIỆU",
+                btnRecordStop: "DỪNG VÀ LƯU VÀO DANH SÁCH",
+                terminalHeader: "REDMI NOTE 13 PRO LIVE SENSOR",
+                descLacc: "Gia tốc tuyến tính",
+                descGyro: "Vận tốc góc xoay",
+                descMagn: "Từ trường hướng",
+                sampleCountText: "Đã ghi: ",
+                samplesUnit: " mẫu",
+                navRecord: "Thu Dữ Liệu",
+                navFiles: "Tệp Đã Thu",
+                filesTitle: "📂 Quản Lý Tệp Đã Thu",
+                zipHeader: "Trọn bộ dữ liệu",
+                zipSub: "Đang lưu: ",
+                btnZip: "📦 TẢI FILE ZIP",
+                emptyNotice: "Chưa có tệp nào được ghi.<br>Hãy bấm 'Bắt đầu thu' ở tab trước!",
+                modalTitle: "Thêm hoạt động mới",
+                modalPlaceholder: "Ví dụ: Đạp xe...",
+                modalCancel: "Hủy",
+                modalSave: "Lưu",
+                alertSaved: "✅ Đã ghi thành công"
+            },
+            en: {
+                card1Title: "👤 SUBJECT & PLACEMENT",
+                lblSubject: "Participant:",
+                lblPlacement: "Sensor Placement:",
+                card2Title: "🎯 ACTIVITY LABELING",
+                btnAdd: "➕ Add",
+                btnRecordStart: "START RECORDING",
+                btnRecordStop: "STOP & SAVE TO LIST",
+                terminalHeader: "REDMI NOTE 13 PRO LIVE SENSOR",
+                descLacc: "Linear Acceleration",
+                descGyro: "Angular Velocity",
+                descMagn: "Magnetic Field",
+                sampleCountText: "Recorded: ",
+                samplesUnit: " samples",
+                navRecord: "Record",
+                navFiles: "Files History",
+                filesTitle: "📂 Dataset Explorer",
+                zipHeader: "Complete Dataset",
+                zipSub: "Total stored: ",
+                btnZip: "📦 DOWNLOAD ZIP",
+                emptyNotice: "No files recorded yet.<br>Click 'Start Recording' on the first tab!",
+                modalTitle: "Add Custom Activity",
+                modalPlaceholder: "E.g.: Cycling, Skipping...",
+                modalCancel: "Cancel",
+                modalSave: "Save",
+                alertSaved: "✅ Successfully recorded"
+            }
+        };
+
+        function toggleLanguage() {
+            currentLang = (currentLang === 'vi') ? 'en' : 'vi';
+            document.getElementById('optVI').classList.toggle('active', currentLang === 'vi');
+            document.getElementById('optEN').classList.toggle('active', currentLang === 'en');
+            applyLanguage();
+        }
+
+        function applyLanguage() {
+            const lang = i18n[currentLang];
+            document.getElementById('txtCard1Title').innerText = lang.card1Title;
+            document.getElementById('lblSubject').innerText = lang.lblSubject;
+            document.getElementById('lblPlacement').innerText = lang.lblPlacement;
+            document.getElementById('txtCard2Title').innerText = lang.card2Title;
+            document.getElementById('txtBtnAdd').innerText = lang.btnAdd;
+            
+            if (!isRecording) {
+                document.getElementById('btnRecordText').innerText = lang.btnRecordStart;
+            } else {
+                document.getElementById('btnRecordText').innerText = lang.btnRecordStop;
+            }
+
+            document.getElementById('txtTerminalHeader').innerText = lang.terminalHeader;
+            document.getElementById('descLacc').innerText = lang.descLacc;
+            document.getElementById('descGyro').innerText = lang.descGyro;
+            document.getElementById('descMagn').innerText = lang.descMagn;
+            document.getElementById('sampleCounter').innerText = `${lang.sampleCountText}${sampleCount}${lang.samplesUnit}`;
+
+            document.getElementById('lblNavRecord').innerText = lang.navRecord;
+            document.getElementById('lblNavFiles').innerText = lang.navFiles;
+            document.getElementById('txtFilesTitle').innerText = lang.filesTitle;
+            document.getElementById('txtZipHeader').innerText = lang.zipHeader;
+            document.getElementById('txtZipSub').innerHTML = `${lang.zipSub}<span id="filesCountBadge">${storedFiles.length}</span> CSV`;
+            document.getElementById('lblBtnZip').innerText = lang.btnZip;
+            document.getElementById('emptyFilesNotice').innerHTML = lang.emptyNotice;
+
+            document.getElementById('txtModalTitle').innerText = lang.modalTitle;
+            document.getElementById('newActInput').placeholder = lang.modalPlaceholder;
+            document.getElementById('btnModalCancel').innerText = lang.modalCancel;
+            document.getElementById('btnModalSave').innerText = lang.modalSave;
+
+            document.querySelectorAll('#placementSelect option').forEach(opt => {
+                opt.innerText = opt.getAttribute(`data-${currentLang}`) || opt.innerText;
+            });
+
+            document.querySelectorAll('.act-tag').forEach(tag => {
+                const text = tag.getAttribute(`data-${currentLang}`);
+                if (text) tag.innerText = text;
+            });
+        }
+
         let curLacc = [0, 0, 0];
         let curGyro = [0, 0, 0];
         let curMagn = [-18.4, 32.1, -44.5];
@@ -774,6 +878,7 @@
         function toggleRecord() {
             const btn = document.getElementById('btnRecord');
             const btnText = document.getElementById('btnRecordText');
+            const lang = i18n[currentLang];
 
             if (!isRecording) {
                 if (typeof DeviceMotionEvent.requestPermission === 'function') {
@@ -782,18 +887,17 @@
 
                 isRecording = true;
                 sampleCount = 0;
-                // Header CSV (9 trục: 3 LAcc + 3 Gyro + 3 Mag)
                 recordedRows = [
                     "timestamp_ns,label,laccX,laccY,laccZ,gyrX,gyrY,gyrZ,magX,magY,magZ"
                 ];
                 startTime = Date.now();
 
                 btn.classList.add('recording');
-                btnText.innerText = (currentLang === 'vi') ? "DỪNG VÀ LƯU VÀO DANH SÁCH" : "STOP & SAVE TO LIST";
+                btnText.innerText = lang.btnRecordStop;
 
                 timer = setInterval(() => {
                     let sec = ((Date.now() - startTime) / 1000).toFixed(1);
-                    document.getElementById('sampleCounter').innerText = (currentLang === 'vi' ? 'Đã ghi: ' : 'Recorded: ') + sampleCount + ' mẫu';
+                    document.getElementById('sampleCounter').innerText = `${lang.sampleCountText}${sampleCount}${lang.samplesUnit}`;
                     document.getElementById('timeCounter').innerText = sec + 's';
                 }, 100);
 
@@ -801,14 +905,13 @@
                 isRecording = false;
                 clearInterval(timer);
                 btn.classList.remove('recording');
-                btnText.innerText = (currentLang === 'vi') ? "BẮT ĐẦU THU DỮ LIỆU" : "START RECORDING";
+                btnText.innerText = lang.btnRecordStart;
 
                 const sub = document.getElementById('subjectSelect').value;
                 const place = document.getElementById('placementSelect').value;
                 const fileName = `imu_${sub}_${place}_${currentActivity}_${Date.now()}.csv`;
                 const duration = ((Date.now() - startTime) / 1000).toFixed(0);
 
-                // Lưu vào bộ nhớ tạm của app (KHÔNG tự động tải về máy gây phiền)
                 storedFiles.unshift({
                     name: fileName,
                     activity: currentActivity,
@@ -820,15 +923,14 @@
 
                 document.getElementById('filesCountBadge').innerText = storedFiles.length;
 
-                alert(`✅ Đã ghi thành công ${sampleCount} mẫu!\n👉 Tệp đã được lưu vào mục 'Tệp Đã Thu'. Bạn có thể gom tải ZIP bất cứ lúc nào!`);
+                alert(`${lang.alertSaved} ${sampleCount} ${lang.samplesUnit}!\n👉 File: ${fileName}\n(Đã chuyển vào tab 'Tệp Đã Thu')`);
 
                 sampleCount = 0;
-                document.getElementById('sampleCounter').innerText = (currentLang === 'vi' ? 'Đã ghi: ' : 'Recorded: ') + '0 mẫu';
+                document.getElementById('sampleCounter').innerText = `${lang.sampleCountText}0${lang.samplesUnit}`;
                 document.getElementById('timeCounter').innerText = '00:00.0';
             }
         }
 
-        // Vẽ danh sách tệp ở Tab 2
         function renderFilesList() {
             const container = document.getElementById('savedFilesContainer');
             const notice = document.getElementById('emptyFilesNotice');
@@ -858,7 +960,7 @@
                     <div class="file-card-actions">
                         <span style="font-size: 11px; color: #777;">⏱ ${file.duration}s &nbsp;|&nbsp; ${file.samples} dòng</span>
                         <div style="display: flex; gap: 6px;">
-                            <button class="btn-action-small" onclick="downloadSingleFile(${idx})">⬇ Tải CSV</button>
+                            <button class="btn-action-small" onclick="downloadSingleFile(${idx})">⬇ CSV</button>
                             <button class="btn-action-small" style="color: #c62828;" onclick="deleteStoredFile(${idx})">🗑 Xóa</button>
                         </div>
                     </div>
@@ -867,7 +969,6 @@
             });
         }
 
-        // Tải 1 file lẻ nếu cần
         function downloadSingleFile(idx) {
             const file = storedFiles[idx];
             const blob = new Blob([file.content], { type: 'text/csv;charset=utf-8;' });
@@ -880,13 +981,12 @@
         }
 
         function deleteStoredFile(idx) {
-            if (confirm("Xóa tệp này khỏi danh sách?")) {
+            if (confirm("Xóa tệp này?")) {
                 storedFiles.splice(idx, 1);
                 renderFilesList();
             }
         }
 
-        // Tải TOÀN BỘ dạng file ZIP
         function downloadAllAsZip() {
             if (storedFiles.length === 0) {
                 alert("⚠️ Chưa có tệp nào để nén! Hãy thu dữ liệu trước.");
@@ -938,12 +1038,6 @@
             document.getElementById('activityList').insertBefore(btn, addBtn);
             selectTag(val.toLowerCase().replace(/\s+/g, '_'), btn);
             closeAddModal();
-        }
-
-        function toggleLanguage() {
-            currentLang = (currentLang === 'vi') ? 'en' : 'vi';
-            document.getElementById('optVI').classList.toggle('active', currentLang === 'vi');
-            document.getElementById('optEN').classList.toggle('active', currentLang === 'en');
         }
 
         updateFileName();
