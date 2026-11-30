@@ -55,37 +55,53 @@
             padding: 12px 18px 85px 18px;
             display: flex;
             flex-direction: column;
-            gap: 12px;
+            gap: 14px;
         }
 
+        /* Header với hoạt động đang chọn ở bên trái + menu góc trên bên phải */
         .header-brand {
             display: flex;
             align-items: center;
             justify-content: space-between;
             padding: 4px 2px;
+            position: relative;
+            gap: 10px;
+        }
+
+        .brand-left {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            min-width: 0;
+            flex: 1;
         }
 
         .brand-title {
-            font-size: 20px;
+            font-size: 22px;
             font-weight: 800;
             color: var(--primary);
             letter-spacing: -0.5px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .brand-sub {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-muted);
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
         }
 
         .header-actions {
             display: flex;
             align-items: center;
             gap: 8px;
-        }
-
-        .brand-badge {
-            background-color: var(--primary);
-            color: var(--bg-cream);
-            font-size: 10px;
-            font-weight: 700;
-            padding: 4px 8px;
-            border-radius: 20px;
-            text-transform: uppercase;
+            flex-shrink: 0;
         }
 
         .lang-switch {
@@ -99,7 +115,7 @@
         }
 
         .lang-opt {
-            padding: 3px 8px;
+            padding: 4px 8px;
             font-size: 10px;
             font-weight: 800;
             border-radius: 14px;
@@ -112,11 +128,130 @@
             color: #FFFFFF;
         }
 
+        /* Nút Menu hoạt động góc trên cùng bên phải */
+        .menu-trigger-btn {
+            background-color: var(--primary);
+            color: var(--bg-cream);
+            border: none;
+            border-radius: 14px;
+            padding: 8px 12px;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: var(--shadow-subtle);
+            transition: all 0.2s;
+        }
+
+        .menu-trigger-btn:active {
+            transform: scale(0.96);
+        }
+
+        .menu-trigger-btn.open {
+            background-color: var(--accent-orange);
+            color: #FFFFFF;
+        }
+
+        /* Dropdown Menu xổ xuống từ góc trên bên phải */
+        .activity-dropdown-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(1, 50, 48, 0.25);
+            backdrop-filter: blur(2px);
+            z-index: 1500;
+            display: none;
+        }
+
+        .activity-dropdown-menu {
+            position: fixed;
+            top: 68px;
+            right: max(18px, calc(50% - 222px));
+            width: 245px;
+            background: var(--surface);
+            border-radius: 20px;
+            border: 1px solid var(--border-light);
+            box-shadow: 0 18px 45px rgba(1, 50, 48, 0.22);
+            padding: 10px;
+            z-index: 1600;
+            display: none;
+            flex-direction: column;
+            gap: 5px;
+            max-height: 70vh;
+            overflow-y: auto;
+            animation: dropIn 0.18s ease-out;
+        }
+
+        @keyframes dropIn {
+            from { opacity: 0; transform: translateY(-8px) scale(0.97); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .dropdown-header {
+            font-size: 10.5px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--text-muted);
+            padding: 6px 10px 4px 10px;
+        }
+
+        .dropdown-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 12px;
+            border-radius: 12px;
+            font-size: 13.5px;
+            font-weight: 600;
+            color: var(--primary);
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .dropdown-item:hover {
+            background-color: var(--bg-cream);
+        }
+
+        .dropdown-item.active {
+            background-color: var(--accent-orange);
+            color: #FFFFFF;
+        }
+
+        .dropdown-check {
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .dropdown-divider {
+            height: 1px;
+            background: var(--border-light);
+            margin: 4px 6px;
+        }
+
+        .dropdown-add-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 10px 12px;
+            border-radius: 12px;
+            border: 1.5px dashed var(--accent-orange);
+            background: rgba(255, 106, 31, 0.06);
+            color: var(--accent-orange);
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
         /* Card container */
         .card {
             background-color: var(--surface);
             border-radius: 20px;
-            padding: 13px 15px;
+            padding: 14px 16px;
             box-shadow: var(--shadow-subtle);
             border: 1px solid var(--border-light);
             display: flex;
@@ -159,7 +294,7 @@
         .custom-select {
             background: var(--bg-cream);
             border: 1px solid var(--border-light);
-            padding: 8px 10px;
+            padding: 9px 10px;
             border-radius: 12px;
             font-family: inherit;
             font-size: 13px;
@@ -168,46 +303,9 @@
             outline: none;
         }
 
-        .activity-tags-container {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 7px;
-            max-height: 145px;
-            overflow-y: auto;
-        }
-
-        .act-tag {
-            background-color: var(--bg-cream);
-            color: var(--primary);
-            border: 1.5px solid transparent;
-            padding: 7px 12px;
-            border-radius: 12px;
-            font-size: 12px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-
-        .act-tag.active {
-            background-color: var(--accent-orange) !important;
-            color: #FFFFFF !important;
-            box-shadow: 0 4px 14px rgba(255, 106, 31, 0.35);
-        }
-
-        .add-act-btn {
-            background-color: transparent;
-            color: var(--accent-orange);
-            border: 1.5px dashed var(--accent-orange);
-            padding: 7px 12px;
-            border-radius: 12px;
-            font-size: 12px;
-            font-weight: 700;
-            cursor: pointer;
-        }
-
         .btn-record {
             width: 100%;
-            height: 56px;
+            height: 58px;
             background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
             color: var(--bg-cream);
             border: none;
@@ -248,21 +346,22 @@
             font-weight: 500;
             color: var(--primary);
             background: rgba(1, 50, 48, 0.07);
-            padding: 4px 10px;
+            padding: 5px 10px;
             border-radius: 8px;
             text-align: center;
             margin-top: 6px;
         }
 
-        /* 3 Cảm Biến Riêng Biệt */
+        /* 3 Cảm Biến Riêng Biệt + Hiển Thị Thời Gian Rõ Ràng */
         .terminal-card {
             background-color: var(--primary);
             color: var(--bg-cream);
             border-radius: 20px;
-            padding: 12px 14px;
+            padding: 14px 15px;
             display: flex;
             flex-direction: column;
-            gap: 7px;
+            gap: 9px;
+            box-shadow: var(--shadow-subtle);
         }
 
         .terminal-header {
@@ -270,26 +369,77 @@
             justify-content: space-between;
             align-items: center;
             font-size: 10.5px;
-            color: rgba(243, 235, 221, 0.75);
+            color: rgba(243, 235, 221, 0.8);
             font-weight: 700;
-            border-bottom: 1px solid rgba(243, 235, 221, 0.12);
-            padding-bottom: 5px;
+            border-bottom: 1px solid rgba(243, 235, 221, 0.14);
+            padding-bottom: 7px;
         }
 
         .live-indicator {
             display: flex;
             align-items: center;
-            gap: 5px;
+            gap: 6px;
             color: #79f2c0;
             font-weight: 700;
         }
 
+        .live-indicator.is-rec {
+            color: #FFB38A;
+        }
+
         .live-dot {
-            width: 6px;
-            height: 6px;
+            width: 7px;
+            height: 7px;
             background-color: #79f2c0;
             border-radius: 50%;
             box-shadow: 0 0 8px #79f2c0;
+        }
+
+        .live-indicator.is-rec .live-dot {
+            background-color: var(--accent-orange);
+            box-shadow: 0 0 10px var(--accent-orange);
+        }
+
+        /* Thanh thời gian thu nổi bật trong phần cảm biến */
+        .recording-time-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(243, 235, 221, 0.14);
+            border-radius: 12px;
+            padding: 8px 12px;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .recording-time-bar.active-rec {
+            background: rgba(255, 106, 31, 0.18);
+            border-color: rgba(255, 106, 31, 0.65);
+        }
+
+        .time-block {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .time-label {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 9.5px;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: rgba(243, 235, 221, 0.65);
+            letter-spacing: 0.4px;
+        }
+
+        .time-value {
+            font-size: 15px;
+            font-weight: 700;
+            color: #FFFFFF;
+        }
+
+        .time-value.highlight {
+            color: var(--accent-orange);
         }
 
         .sensor-stream-table {
@@ -303,7 +453,7 @@
             align-items: center;
             justify-content: space-between;
             background: rgba(243, 235, 221, 0.05);
-            padding: 6px 10px;
+            padding: 7px 10px;
             border-radius: 10px;
             font-family: 'JetBrains Mono', monospace;
             font-size: 11px;
@@ -322,7 +472,7 @@
 
         .sensor-desc {
             font-size: 9px;
-            color: rgba(243, 235, 221, 0.6);
+            color: rgba(243, 235, 221, 0.65);
             font-family: 'Plus Jakarta Sans', sans-serif;
         }
 
@@ -339,16 +489,16 @@
 
         .sensor-unit {
             font-size: 9px;
-            color: rgba(243, 235, 221, 0.5);
-            min-width: 25px;
+            color: rgba(243, 235, 221, 0.55);
+            min-width: 26px;
             text-align: right;
         }
 
         .sensor-footer {
             display: flex;
             justify-content: space-between;
-            padding-top: 5px;
-            border-top: 1px solid rgba(243, 235, 221, 0.12);
+            padding-top: 6px;
+            border-top: 1px solid rgba(243, 235, 221, 0.14);
             font-size: 11px;
             font-family: 'JetBrains Mono', monospace;
             color: rgba(243, 235, 221, 0.9);
@@ -510,14 +660,21 @@
 
         <!-- TAB 1: THU DỮ LIỆU -->
         <div class="screen-container" id="tabRecordView">
+            <!-- Header: Bên trái hiển thị Hoạt động đang chọn (thay thế IMU Motion Web), góc phải là VI/EN + Menu chọn hoạt động -->
             <div class="header-brand">
-                <div class="brand-title">IMU Motion Web</div>
+                <div class="brand-left">
+                    <div class="brand-title" id="topActivityTitle">🚶 Đi bộ</div>
+                    <div class="brand-sub" id="topBrandSub">ICSLAB · PHENIKAA</div>
+                </div>
                 <div class="header-actions">
                     <div class="lang-switch" onclick="toggleLanguage()">
                         <div class="lang-opt active" id="optVI">VI</div>
                         <div class="lang-opt" id="optEN">EN</div>
                     </div>
-                    <div class="brand-badge">ICSLab</div>
+                    <button class="menu-trigger-btn" id="menuTriggerBtn" onclick="toggleActivityMenu()">
+                        <span>☰</span>
+                        <span id="txtMenuBtn">Hoạt động</span>
+                    </button>
                 </div>
             </div>
 
@@ -547,24 +704,6 @@
                 </div>
             </div>
 
-            <!-- Card 2: Hoạt động -->
-            <div class="card">
-                <div class="card-header">
-                    <span class="card-title" id="txtCard2Title">🎯 HOẠT ĐỘNG GÁN NHÃN</span>
-                    <span style="font-size: 11px; font-weight: 700; color: var(--accent-orange);" id="selectedActivityBadge">WALKING</span>
-                </div>
-                <div class="activity-tags-container" id="activityList">
-                    <div class="act-tag active" data-act="walking" data-vi="🚶 Đi bộ" data-en="🚶 Walking" onclick="selectTag('walking', this)">🚶 Đi bộ</div>
-                    <div class="act-tag" data-act="running" data-vi="🏃 Chạy" data-en="🏃 Running" onclick="selectTag('running', this)">🏃 Chạy</div>
-                    <div class="act-tag" data-act="jumping" data-vi="🦘 Nhảy" data-en="🦘 Jumping" onclick="selectTag('jumping', this)">🦘 Nhảy</div>
-                    <div class="act-tag" data-act="sitting" data-vi="🪑 Ngồi" data-en="🪑 Sitting" onclick="selectTag('sitting', this)">🪑 Ngồi</div>
-                    <div class="act-tag" data-act="standing" data-vi="🧍 Đứng" data-en="🧍 Standing" onclick="selectTag('standing', this)">🧍 Đứng</div>
-                    <div class="act-tag" data-act="stairs" data-vi="🪜 Leo thang" data-en="🪜 Stairs" onclick="selectTag('stairs', this)">🪜 Leo thang</div>
-                    <div class="act-tag" data-act="lying" data-vi="🛌 Nằm" data-en="🛌 Lying" onclick="selectTag('lying', this)">🛌 Nằm</div>
-                    <button class="add-act-btn" onclick="openAddModal()"><span id="txtBtnAdd">➕ Thêm</span></button>
-                </div>
-            </div>
-
             <!-- Nút Record -->
             <div style="display: flex; flex-direction: column; gap: 4px;">
                 <button class="btn-record" id="btnRecord" onclick="toggleRecord()">
@@ -574,13 +713,25 @@
                 <div class="file-preview-pill" id="filePreview">📄 imu_user01_pocket_walking.csv</div>
             </div>
 
-            <!-- Console Sensor (3 Dòng Riêng Biệt - Đã bỏ Grav) -->
+            <!-- Console Sensor (3 Dòng Riêng Biệt + Thanh Thời Gian Rõ Ràng) -->
             <div class="terminal-card">
                 <div class="terminal-header">
-                    <span id="txtTerminalHeader">REDMI NOTE 13 PRO LIVE SENSOR</span>
-                    <div class="live-indicator">
+                    <span id="txtTerminalHeader">CẢM BIẾN · REDMI NOTE 13 PRO</span>
+                    <div class="live-indicator" id="liveIndicator">
                         <div class="live-dot"></div>
-                        <span id="sensorRate">ONLINE</span>
+                        <span id="sensorRate">SẴN SÀNG · 0 Hz</span>
+                    </div>
+                </div>
+
+                <!-- Thanh hiển thị Thời gian thu & Giờ thực tế lúc thu -->
+                <div class="recording-time-bar" id="recTimeBar">
+                    <div class="time-block">
+                        <span class="time-label" id="lblDurationTitle">⏱ Thời gian thu</span>
+                        <span class="time-value highlight" id="timeCounter">00:00.0</span>
+                    </div>
+                    <div class="time-block" style="text-align: right;">
+                        <span class="time-label" id="lblClockTitle">🕒 Thời điểm</span>
+                        <span class="time-value" id="clockCounter">--:--:--</span>
                     </div>
                 </div>
 
@@ -630,7 +781,7 @@
 
                 <div class="sensor-footer">
                     <span id="sampleCounter">Đã ghi: 0 mẫu</span>
-                    <span id="timeCounter">00:00.0</span>
+                    <span id="recStartStamp">Chưa bắt đầu</span>
                 </div>
             </div>
         </div>
@@ -672,6 +823,17 @@
             </div>
         </div>
 
+        <!-- Dropdown Menu Hoạt Động Góc Trên Bên Phải -->
+        <div class="activity-dropdown-backdrop" id="menuBackdrop" onclick="closeActivityMenu()"></div>
+        <div class="activity-dropdown-menu" id="activityDropdown">
+            <div class="dropdown-header" id="txtDropdownHeader">🎯 Chọn hoạt động</div>
+            <div id="dropdownItemsContainer" style="display: flex; flex-direction: column; gap: 4px;"></div>
+            <div class="dropdown-divider"></div>
+            <button class="dropdown-add-btn" onclick="openAddModalFromMenu()">
+                <span id="txtBtnAdd">➕ Thêm hoạt động mới</span>
+            </button>
+        </div>
+
         <!-- Modal Thêm hoạt động -->
         <div class="modal-overlay" id="addModal">
             <div class="modal-box">
@@ -692,19 +854,59 @@
         let sampleCount = 0;
         let recordedRows = [];
         let startTime = 0;
+        let startTimeStr = "";
         let timer = null;
         let storedFiles = [];
+        let isMenuOpen = false;
+
+        // Danh sách hoạt động mặc định + có thể thêm mới
+        let activities = [
+            { id: "walking",  icon: "🚶", vi: "Đi bộ",     en: "Walking" },
+            { id: "running",  icon: "🏃", vi: "Chạy",      en: "Running" },
+            { id: "jumping",  icon: "🦘", vi: "Nhảy",      en: "Jumping" },
+            { id: "sitting",  icon: "🪑", vi: "Ngồi",      en: "Sitting" },
+            { id: "standing", icon: "🧍", vi: "Đứng",      en: "Standing" },
+            { id: "stairs",   icon: "🪜", vi: "Leo thang", en: "Stairs" },
+            { id: "lying",    icon: "🛌", vi: "Nằm",       en: "Lying" }
+        ];
+
+        // Khôi phục tệp & hoạt động tùy chỉnh từ localStorage nếu có
+        try {
+            const saved = localStorage.getItem('icslab_imu_files');
+            if (saved) storedFiles = JSON.parse(saved);
+            const savedActs = localStorage.getItem('icslab_custom_acts');
+            if (savedActs) {
+                const customList = JSON.parse(savedActs);
+                customList.forEach(c => {
+                    if (!activities.some(a => a.id === c.id)) activities.push(c);
+                });
+            }
+        } catch (e) {}
+
+        function saveToLocalStorage() {
+            try {
+                localStorage.setItem('icslab_imu_files', JSON.stringify(storedFiles));
+            } catch (e) {}
+        }
 
         const i18n = {
             vi: {
+                menuBtn: "Hoạt động",
+                dropdownHeader: "🎯 Chọn hoạt động",
                 card1Title: "👤 THIẾT LẬP NGƯỜI & VỊ TRÍ",
                 lblSubject: "Người thực hiện:",
                 lblPlacement: "Vị trí cảm biến:",
-                card2Title: "🎯 HOẠT ĐỘNG GÁN NHÃN",
-                btnAdd: "➕ Thêm",
+                btnAdd: "➕ Thêm hoạt động mới",
                 btnRecordStart: "BẮT ĐẦU THU DỮ LIỆU",
-                btnRecordStop: "DỪNG VÀ LƯU VÀO DANH SÁCH",
-                terminalHeader: "REDMI NOTE 13 PRO LIVE SENSOR",
+                btnRecordStop: "DỪNG & LƯU",
+                terminalHeader: "CẢM BIẾN · REDMI NOTE 13 PRO",
+                statusReady: "SẴN SÀNG",
+                statusRec: "ĐANG THU",
+                lblDurationTitle: "⏱ Thời gian thu",
+                lblClockReady: "🕒 Giờ hiện tại",
+                lblClockRec: "🕒 Bắt đầu lúc",
+                recNotStarted: "Chưa bắt đầu",
+                recInProgress: "Đang ghi dữ liệu...",
                 descLacc: "Gia tốc tuyến tính",
                 descGyro: "Vận tốc góc xoay",
                 descMagn: "Từ trường hướng",
@@ -721,17 +923,26 @@
                 modalPlaceholder: "Ví dụ: Đạp xe...",
                 modalCancel: "Hủy",
                 modalSave: "Lưu",
-                alertSaved: "✅ Đã ghi thành công"
+                alertSaved: "✅ Đã ghi thành công",
+                alertCantSwitchWhileRec: "⚠️ Vui lòng bấm DỪNG thu trước khi đổi hoạt động!"
             },
             en: {
+                menuBtn: "Activity",
+                dropdownHeader: "🎯 Select Activity",
                 card1Title: "👤 SUBJECT & PLACEMENT",
                 lblSubject: "Participant:",
                 lblPlacement: "Sensor Placement:",
-                card2Title: "🎯 ACTIVITY LABELING",
-                btnAdd: "➕ Add",
+                btnAdd: "➕ Add Custom Activity",
                 btnRecordStart: "START RECORDING",
-                btnRecordStop: "STOP & SAVE TO LIST",
-                terminalHeader: "REDMI NOTE 13 PRO LIVE SENSOR",
+                btnRecordStop: "STOP & SAVE",
+                terminalHeader: "SENSOR · REDMI NOTE 13 PRO",
+                statusReady: "READY",
+                statusRec: "RECORDING",
+                lblDurationTitle: "⏱ Duration",
+                lblClockReady: "🕒 Current Time",
+                lblClockRec: "🕒 Started At",
+                recNotStarted: "Idle",
+                recInProgress: "Recording stream...",
                 descLacc: "Linear Acceleration",
                 descGyro: "Angular Velocity",
                 descMagn: "Magnetic Field",
@@ -748,9 +959,83 @@
                 modalPlaceholder: "E.g.: Cycling, Skipping...",
                 modalCancel: "Cancel",
                 modalSave: "Save",
-                alertSaved: "✅ Successfully recorded"
+                alertSaved: "✅ Successfully recorded",
+                alertCantSwitchWhileRec: "⚠️ Please STOP recording before changing activity!"
             }
         };
+
+        function formatClock(dateObj) {
+            const hh = String(dateObj.getHours()).padStart(2, '0');
+            const mm = String(dateObj.getMinutes()).padStart(2, '0');
+            const ss = String(dateObj.getSeconds()).padStart(2, '0');
+            return `${hh}:${mm}:${ss}`;
+        }
+
+        function formatDuration(ms) {
+            const totalSec = ms / 1000;
+            const mins = Math.floor(totalSec / 60);
+            const secs = (totalSec % 60).toFixed(1).padStart(4, '0');
+            return `${String(mins).padStart(2, '0')}:${secs}`;
+        }
+
+        // Cập nhật đồng hồ thời gian thực
+        setInterval(() => {
+            if (!isRecording) {
+                document.getElementById('clockCounter').innerText = formatClock(new Date());
+            }
+        }, 1000);
+        document.getElementById('clockCounter').innerText = formatClock(new Date());
+
+        // Render danh sách menu hoạt động ở góc trên bên phải
+        function renderActivityMenu() {
+            const container = document.getElementById('dropdownItemsContainer');
+            container.innerHTML = '';
+            activities.forEach(act => {
+                const label = currentLang === 'vi' ? act.vi : act.en;
+                const isActive = act.id === currentActivity;
+                const item = document.createElement('div');
+                item.className = 'dropdown-item' + (isActive ? ' active' : '');
+                item.innerHTML = `
+                    <span>${act.icon} ${label}</span>
+                    <span class="dropdown-check">${isActive ? '✓' : ''}</span>
+                `;
+                item.onclick = () => selectActivityFromMenu(act.id);
+                container.appendChild(item);
+            });
+            updateTopActivityTitle();
+        }
+
+        function updateTopActivityTitle() {
+            const act = activities.find(a => a.id === currentActivity) || activities[0];
+            const label = currentLang === 'vi' ? act.vi : act.en;
+            // Thay thế chữ IMU Motion Web ở trên cùng bằng hoạt động đã chọn
+            document.getElementById('topActivityTitle').innerText = `${act.icon} ${label}`;
+        }
+
+        function toggleActivityMenu() {
+            if (isRecording) {
+                alert(i18n[currentLang].alertCantSwitchWhileRec);
+                return;
+            }
+            isMenuOpen = !isMenuOpen;
+            document.getElementById('activityDropdown').style.display = isMenuOpen ? 'flex' : 'none';
+            document.getElementById('menuBackdrop').style.display = isMenuOpen ? 'block' : 'none';
+            document.getElementById('menuTriggerBtn').classList.toggle('open', isMenuOpen);
+        }
+
+        function closeActivityMenu() {
+            isMenuOpen = false;
+            document.getElementById('activityDropdown').style.display = 'none';
+            document.getElementById('menuBackdrop').style.display = 'none';
+            document.getElementById('menuTriggerBtn').classList.remove('open');
+        }
+
+        function selectActivityFromMenu(actId) {
+            currentActivity = actId;
+            renderActivityMenu();
+            updateFileName();
+            closeActivityMenu();
+        }
 
         function toggleLanguage() {
             currentLang = (currentLang === 'vi') ? 'en' : 'vi';
@@ -761,19 +1046,26 @@
 
         function applyLanguage() {
             const lang = i18n[currentLang];
+            document.getElementById('txtMenuBtn').innerText = lang.menuBtn;
+            document.getElementById('txtDropdownHeader').innerText = lang.dropdownHeader;
             document.getElementById('txtCard1Title').innerText = lang.card1Title;
             document.getElementById('lblSubject').innerText = lang.lblSubject;
             document.getElementById('lblPlacement').innerText = lang.lblPlacement;
-            document.getElementById('txtCard2Title').innerText = lang.card2Title;
             document.getElementById('txtBtnAdd').innerText = lang.btnAdd;
-            
+
             if (!isRecording) {
                 document.getElementById('btnRecordText').innerText = lang.btnRecordStart;
+                document.getElementById('lblClockTitle').innerText = lang.lblClockReady;
+                document.getElementById('recStartStamp').innerText = lang.recNotStarted;
             } else {
-                document.getElementById('btnRecordText').innerText = lang.btnRecordStop;
+                const elapsed = formatDuration(Date.now() - startTime);
+                document.getElementById('btnRecordText').innerText = `${lang.btnRecordStop} (${elapsed})`;
+                document.getElementById('lblClockTitle').innerText = lang.lblClockRec;
+                document.getElementById('recStartStamp').innerText = lang.recInProgress;
             }
 
             document.getElementById('txtTerminalHeader').innerText = lang.terminalHeader;
+            document.getElementById('lblDurationTitle').innerText = lang.lblDurationTitle;
             document.getElementById('descLacc').innerText = lang.descLacc;
             document.getElementById('descGyro').innerText = lang.descGyro;
             document.getElementById('descMagn').innerText = lang.descMagn;
@@ -796,18 +1088,31 @@
                 opt.innerText = opt.getAttribute(`data-${currentLang}`) || opt.innerText;
             });
 
-            document.querySelectorAll('.act-tag').forEach(tag => {
-                const text = tag.getAttribute(`data-${currentLang}`);
-                if (text) tag.innerText = text;
-            });
+            renderActivityMenu();
+            updateSensorRateBadge();
         }
 
         let curLacc = [0, 0, 0];
         let curGyro = [0, 0, 0];
         let curMagn = [-18.4, 32.1, -44.5];
+        let hzCounter = 0;
+        let currentHz = 0;
+
+        function updateSensorRateBadge() {
+            const lang = i18n[currentLang];
+            const statusText = isRecording ? lang.statusRec : lang.statusReady;
+            document.getElementById('sensorRate').innerText = `${statusText} · ${currentHz} Hz`;
+        }
+
+        setInterval(() => {
+            currentHz = hzCounter;
+            hzCounter = 0;
+            updateSensorRateBadge();
+        }, 1000);
 
         if (window.DeviceMotionEvent) {
             window.addEventListener('devicemotion', (e) => {
+                hzCounter++;
                 if (e.acceleration && e.acceleration.x !== null) {
                     curLacc = [e.acceleration.x || 0, e.acceleration.y || 0, e.acceleration.z || 0];
                 }
@@ -868,6 +1173,7 @@
         }
 
         function showTab(tab) {
+            closeActivityMenu();
             document.getElementById('tabRecordView').style.display = (tab === 'record') ? 'flex' : 'none';
             document.getElementById('tabFilesView').style.display = (tab === 'files') ? 'flex' : 'none';
             document.getElementById('navBtnRecord').classList.toggle('active', tab === 'record');
@@ -881,7 +1187,7 @@
             const lang = i18n[currentLang];
 
             if (!isRecording) {
-                if (typeof DeviceMotionEvent.requestPermission === 'function') {
+                if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
                     DeviceMotionEvent.requestPermission();
                 }
 
@@ -890,40 +1196,57 @@
                 recordedRows = [
                     "timestamp_ns,label,laccX,laccY,laccZ,gyrX,gyrY,gyrZ,magX,magY,magZ"
                 ];
-                startTime = Date.now();
+                const startDate = new Date();
+                startTime = startDate.getTime();
+                startTimeStr = formatClock(startDate);
 
                 btn.classList.add('recording');
-                btnText.innerText = lang.btnRecordStop;
+                document.getElementById('liveIndicator').classList.add('is-rec');
+                document.getElementById('recTimeBar').classList.add('active-rec');
+                document.getElementById('lblClockTitle').innerText = lang.lblClockRec;
+                document.getElementById('clockCounter').innerText = startTimeStr;
+                document.getElementById('recStartStamp').innerText = lang.recInProgress;
+                btnText.innerText = `${lang.btnRecordStop} (00:00.0)`;
+                updateSensorRateBadge();
 
                 timer = setInterval(() => {
-                    let sec = ((Date.now() - startTime) / 1000).toFixed(1);
+                    const elapsed = formatDuration(Date.now() - startTime);
                     document.getElementById('sampleCounter').innerText = `${lang.sampleCountText}${sampleCount}${lang.samplesUnit}`;
-                    document.getElementById('timeCounter').innerText = sec + 's';
+                    document.getElementById('timeCounter').innerText = elapsed;
+                    btnText.innerText = `${lang.btnRecordStop} (${elapsed})`;
                 }, 100);
 
             } else {
                 isRecording = false;
                 clearInterval(timer);
                 btn.classList.remove('recording');
+                document.getElementById('liveIndicator').classList.remove('is-rec');
+                document.getElementById('recTimeBar').classList.remove('active-rec');
+                document.getElementById('lblClockTitle').innerText = lang.lblClockReady;
+                document.getElementById('clockCounter').innerText = formatClock(new Date());
+                document.getElementById('recStartStamp').innerText = lang.recNotStarted;
                 btnText.innerText = lang.btnRecordStart;
+                updateSensorRateBadge();
 
                 const sub = document.getElementById('subjectSelect').value;
                 const place = document.getElementById('placementSelect').value;
                 const fileName = `imu_${sub}_${place}_${currentActivity}_${Date.now()}.csv`;
-                const duration = ((Date.now() - startTime) / 1000).toFixed(0);
+                const durationSec = ((Date.now() - startTime) / 1000).toFixed(1);
 
                 storedFiles.unshift({
                     name: fileName,
                     activity: currentActivity,
                     sub: sub,
                     samples: sampleCount,
-                    duration: duration,
+                    duration: durationSec,
+                    recordedAt: startTimeStr,
                     content: recordedRows.join('\n')
                 });
+                saveToLocalStorage();
 
                 document.getElementById('filesCountBadge').innerText = storedFiles.length;
 
-                alert(`${lang.alertSaved} ${sampleCount} ${lang.samplesUnit}!\n👉 File: ${fileName}\n(Đã chuyển vào tab 'Tệp Đã Thu')`);
+                alert(`${lang.alertSaved} ${sampleCount} ${lang.samplesUnit} (${durationSec}s)!\n👉 File: ${fileName}`);
 
                 sampleCount = 0;
                 document.getElementById('sampleCounter').innerText = `${lang.sampleCountText}0${lang.samplesUnit}`;
@@ -947,18 +1270,21 @@
             container.innerHTML = '';
 
             storedFiles.forEach((file, idx) => {
+                const actObj = activities.find(a => a.id === file.activity);
+                const icon = actObj ? actObj.icon : '⭐';
+                const timeInfo = file.recordedAt ? `🕒 ${file.recordedAt} · ` : '';
                 const card = document.createElement('div');
                 card.className = 'file-list-card';
                 card.innerHTML = `
                     <div class="file-card-top">
                         <div>
-                            <div style="font-weight: 800; color: var(--primary); font-size: 14px;">⭐ ${file.activity.toUpperCase()}</div>
+                            <div style="font-weight: 800; color: var(--primary); font-size: 14px;">${icon} ${file.activity.toUpperCase()}</div>
                             <div style="font-family: monospace; font-size: 11px; color: #555; word-break: break-all;">${file.name}</div>
                         </div>
                         <span style="background: rgba(255,106,31,0.12); color: var(--accent-orange); font-size: 10px; font-weight: 700; padding: 3px 7px; border-radius: 8px;">${file.sub.toUpperCase()}</span>
                     </div>
                     <div class="file-card-actions">
-                        <span style="font-size: 11px; color: #777;">⏱ ${file.duration}s &nbsp;|&nbsp; ${file.samples} dòng</span>
+                        <span style="font-size: 11px; color: #777;">${timeInfo}⏱ ${file.duration}s | ${file.samples} dòng</span>
                         <div style="display: flex; gap: 6px;">
                             <button class="btn-action-small" onclick="downloadSingleFile(${idx})">⬇ CSV</button>
                             <button class="btn-action-small" style="color: #c62828;" onclick="deleteStoredFile(${idx})">🗑 Xóa</button>
@@ -981,15 +1307,16 @@
         }
 
         function deleteStoredFile(idx) {
-            if (confirm("Xóa tệp này?")) {
+            if (confirm(currentLang === 'vi' ? "Xóa tệp này?" : "Delete this file?")) {
                 storedFiles.splice(idx, 1);
+                saveToLocalStorage();
                 renderFilesList();
             }
         }
 
         function downloadAllAsZip() {
             if (storedFiles.length === 0) {
-                alert("⚠️ Chưa có tệp nào để nén! Hãy thu dữ liệu trước.");
+                alert(currentLang === 'vi' ? "⚠️ Chưa có tệp nào để nén! Hãy thu dữ liệu trước." : "⚠️ No files to zip yet!");
                 return;
             }
 
@@ -1007,7 +1334,7 @@
                 a.click();
                 document.body.removeChild(a);
                 URL.revokeObjectURL(url);
-                alert("📦 Đã nén và tải về toàn bộ dữ liệu trong file ZIP thành công!");
+                alert(currentLang === 'vi' ? "📦 Đã nén và tải về toàn bộ dữ liệu trong file ZIP thành công!" : "📦 Successfully downloaded ZIP archive!");
             });
         }
 
@@ -1017,30 +1344,41 @@
             document.getElementById('filePreview').innerText = `📄 imu_${sub}_${place}_${currentActivity}.csv`;
         }
 
-        function selectTag(act, elem) {
-            document.querySelectorAll('.act-tag').forEach(t => t.classList.remove('active'));
-            elem.classList.add('active');
-            currentActivity = act;
-            document.getElementById('selectedActivityBadge').innerText = act.toUpperCase();
-            updateFileName();
+        function openAddModalFromMenu() {
+            closeActivityMenu();
+            document.getElementById('addModal').style.display = 'flex';
+            document.getElementById('newActInput').focus();
         }
 
-        function openAddModal() { document.getElementById('addModal').style.display = 'flex'; }
-        function closeAddModal() { document.getElementById('addModal').style.display = 'none'; }
+        function closeAddModal() {
+            document.getElementById('addModal').style.display = 'none';
+            document.getElementById('newActInput').value = '';
+        }
+
         function saveNewActivity() {
             const val = document.getElementById('newActInput').value.trim();
             if (!val) return;
-            const btn = document.createElement('div');
-            btn.className = 'act-tag active';
-            btn.innerText = `⭐ ${val}`;
-            btn.onclick = function() { selectTag(val.toLowerCase().replace(/\s+/g, '_'), this); };
-            const addBtn = document.querySelector('.add-act-btn');
-            document.getElementById('activityList').insertBefore(btn, addBtn);
-            selectTag(val.toLowerCase().replace(/\s+/g, '_'), btn);
+            const id = val.toLowerCase().replace(/\s+/g, '_');
+            const existing = activities.find(a => a.id === id);
+            if (!existing) {
+                const newAct = { id: id, icon: "⭐", vi: val, en: val };
+                activities.push(newAct);
+                try {
+                    const savedCustom = JSON.parse(localStorage.getItem('icslab_custom_acts') || '[]');
+                    savedCustom.push(newAct);
+                    localStorage.setItem('icslab_custom_acts', JSON.stringify(savedCustom));
+                } catch (e) {}
+            }
+            currentActivity = id;
+            renderActivityMenu();
+            updateFileName();
             closeAddModal();
         }
 
+        // Khởi tạo giao diện ban đầu
+        renderActivityMenu();
         updateFileName();
+        document.getElementById('filesCountBadge').innerText = storedFiles.length;
     </script>
 </body>
 </html>
