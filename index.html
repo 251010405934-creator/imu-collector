@@ -58,7 +58,7 @@
             gap: 14px;
         }
 
-        /* Header: Bên trái hiển thị hoạt động đang chọn (chạm vào cũng mở menu) + Góc phải nút 3 gạch ☰ và VI/EN */
+        /* Header: Bên trái hiển thị hoạt động đang chọn + Góc phải nút 3 gạch ☰ và VI/EN */
         .header-brand {
             display: flex;
             align-items: center;
@@ -199,6 +199,24 @@
             color: var(--text-muted);
         }
 
+        .btn-card-action {
+            background: rgba(255, 106, 31, 0.12);
+            color: var(--accent-orange);
+            border: 1px solid rgba(255, 106, 31, 0.3);
+            border-radius: 10px;
+            padding: 4px 10px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.2s;
+        }
+
+        .btn-card-action:active {
+            background: var(--accent-orange);
+            color: #FFFFFF;
+        }
+
         .select-group {
             display: flex;
             flex-direction: column;
@@ -226,6 +244,28 @@
 
         .custom-select:focus {
             border-color: var(--accent-orange);
+        }
+
+        .btn-quick-add {
+            background: var(--primary);
+            color: var(--bg-cream);
+            border: none;
+            border-radius: 12px;
+            width: 44px;
+            height: 44px;
+            font-size: 16px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: all 0.2s;
+        }
+
+        .btn-quick-add:active {
+            background: var(--accent-orange);
+            transform: scale(0.95);
         }
 
         /* Nút Bắt đầu thu / Dừng thu */
@@ -279,7 +319,7 @@
             word-break: break-all;
         }
 
-        /* 3 Cảm Biến Riêng Biệt (LAcc, Gyro, Magn) + Hiển Thị Thời Gian Thu */
+        /* 3 Cảm Biến Riêng Biệt (LAcc, Gyro, Magn) + Time Series Waveform */
         .terminal-card {
             background-color: var(--primary);
             color: var(--bg-cream);
@@ -287,7 +327,7 @@
             padding: 14px 15px;
             display: flex;
             flex-direction: column;
-            gap: 9px;
+            gap: 10px;
             box-shadow: var(--shadow-subtle);
         }
 
@@ -327,7 +367,7 @@
             box-shadow: 0 0 10px var(--accent-orange);
         }
 
-        /* Thanh thời gian thu nổi bật trong phần cảm biến */
+        /* Thanh thời gian thu */
         .recording-time-bar {
             display: flex;
             justify-content: space-between;
@@ -369,6 +409,85 @@
             color: var(--accent-orange);
         }
 
+        /* =======================================================
+           ĐỒ THỊ SÓNG CHUỖI THỜI GIAN REAL-TIME (TIME SERIES GRAPH)
+           ======================================================= */
+        .timeseries-box {
+            background: rgba(0, 0, 0, 0.22);
+            border: 1px solid rgba(243, 235, 221, 0.14);
+            border-radius: 14px;
+            padding: 9px 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .timeseries-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .timeseries-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .timeseries-tag {
+            background: var(--accent-orange);
+            color: white;
+            font-size: 9px;
+            font-weight: 800;
+            padding: 2px 6px;
+            border-radius: 5px;
+            letter-spacing: 0.5px;
+        }
+
+        .timeseries-title {
+            font-size: 10px;
+            font-weight: 700;
+            color: rgba(243, 235, 221, 0.95);
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+        }
+
+        .timeseries-legend {
+            display: flex;
+            gap: 8px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .canvas-wrap {
+            position: relative;
+            width: 100%;
+            height: 85px;
+        }
+
+        #tsCanvas {
+            width: 100%;
+            height: 85px;
+            display: block;
+            border-radius: 8px;
+            background: rgba(0, 0, 0, 0.35);
+        }
+
+        .ts-scale-label {
+            position: absolute;
+            right: 6px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 8px;
+            color: rgba(243, 235, 221, 0.5);
+            pointer-events: none;
+        }
+
+        .ts-scale-label.top { top: 3px; }
+        .ts-scale-label.zero { top: calc(50% - 6px); }
+        .ts-scale-label.btm { bottom: 3px; }
+
+        /* Bảng giá trị số cảm biến */
         .sensor-stream-table {
             display: flex;
             flex-direction: column;
@@ -535,7 +654,7 @@
         }
 
         /* =======================================================
-           BẢNG CHỌN HOẠT ĐỘNG (ACTION DRAWER / MODAL KHI BẤM ☰)
+           BẢNG CHỌN HOẠT ĐỘNG (ACTION DRAWER KHI BẤM ☰)
            ======================================================= */
         .drawer-overlay {
             position: fixed;
@@ -609,7 +728,6 @@
             cursor: pointer;
         }
 
-        /* Lưới các hoạt động trong bảng chọn */
         .activities-grid {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
@@ -677,7 +795,6 @@
             letter-spacing: 0.5px;
         }
 
-        /* Form nhập thêm hoạt động mới ngay trong drawer */
         .add-activity-box {
             background: #F9F7F2;
             border: 1.5px dashed var(--accent-orange);
@@ -737,6 +854,93 @@
         .btn-add-act:active {
             transform: scale(0.96);
         }
+
+        /* =======================================================
+           MODAL THÊM NGƯỜI THỰC HIỆN MỚI (KHÔNG GIỚI HẠN SỐ NGƯỜI)
+           ======================================================= */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(1, 50, 48, 0.65);
+            backdrop-filter: blur(5px);
+            z-index: 2200;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-box {
+            background: var(--surface);
+            border-radius: 24px;
+            padding: 22px;
+            width: 100%;
+            max-width: 380px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            box-shadow: 0 20px 50px rgba(1, 50, 48, 0.35);
+            animation: modalPop 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes modalPop {
+            from { opacity: 0; transform: scale(0.92); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .modal-title {
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        .modal-desc {
+            font-size: 12px;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        .modal-input {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 14px;
+            border: 1.5px solid var(--border-light);
+            font-family: inherit;
+            font-size: 14px;
+            color: var(--primary);
+            outline: none;
+        }
+
+        .modal-input:focus {
+            border-color: var(--accent-orange);
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 4px;
+        }
+
+        .modal-btn {
+            padding: 10px 18px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+            font-family: inherit;
+        }
+
+        .modal-btn-cancel {
+            background: var(--bg-cream);
+            color: var(--text-dark);
+        }
+
+        .modal-btn-save {
+            background: var(--accent-orange);
+            color: white;
+        }
     </style>
 </head>
 <body>
@@ -764,19 +968,18 @@
                 </div>
             </div>
 
-            <!-- Card: Thiết lập Người thực hiện (Đã bỏ Vị trí cảm biến theo yêu cầu) -->
+            <!-- Card: Thiết lập Người thực hiện (Hỗ trợ thêm không giới hạn người) -->
             <div class="card">
                 <div class="card-header">
                     <span class="card-title" id="txtCard1Title">👤 THIẾT LẬP NGƯỜI THỰC HIỆN</span>
+                    <button class="btn-card-action" onclick="openAddUserModal()" id="btnAddUserHeader">➕ Thêm người</button>
                 </div>
                 <div class="select-group">
                     <label id="lblSubject">Người thực hiện phiên thu:</label>
-                    <select class="custom-select" id="subjectSelect" onchange="updateFileName()">
-                        <option value="user01">Khoa (User 01)</option>
-                        <option value="user02">User 02</option>
-                        <option value="user03">User 03</option>
-                        <option value="user04">User 04</option>
-                    </select>
+                    <div style="display: flex; gap: 8px; align-items: center;">
+                        <select class="custom-select" id="subjectSelect" onchange="onSubjectChange()" style="flex: 1;"></select>
+                        <button class="btn-quick-add" onclick="openAddUserModal()" title="Thêm người thực hiện mới">➕</button>
+                    </div>
                 </div>
             </div>
 
@@ -789,7 +992,7 @@
                 <div class="file-preview-pill" id="filePreview">📄 imu_user01_walking.csv</div>
             </div>
 
-            <!-- Console Sensor (3 Cảm Biến Riêng Biệt: LAcc, Gyro, Magn + Hiển thị thời gian rõ ràng) -->
+            <!-- Console Sensor: 3 Cảm Biến + ĐỒ THỊ SÓNG CHUỖI THỜI GIAN (TIME SERIES) -->
             <div class="terminal-card">
                 <div class="terminal-header">
                     <span id="txtTerminalHeader">CẢM BIẾN · REDMI NOTE 13 PRO</span>
@@ -808,6 +1011,27 @@
                     <div class="time-block" style="text-align: right;">
                         <span class="time-label" id="lblClockTitle">🕒 Thời điểm</span>
                         <span class="time-value" id="clockCounter">--:--:--</span>
+                    </div>
+                </div>
+
+                <!-- ĐỒ THỊ CHUỖI THỜI GIAN REAL-TIME (TIME SERIES WAVEFORM) -->
+                <div class="timeseries-box">
+                    <div class="timeseries-header">
+                        <div class="timeseries-title-wrap">
+                            <span class="timeseries-tag">TIME SERIES</span>
+                            <span class="timeseries-title" id="txtTsTitle">SÓNG CHUỖI THỜI GIAN · LACC</span>
+                        </div>
+                        <div class="timeseries-legend">
+                            <span style="color: #FF6A1F;">● X</span>
+                            <span style="color: #79f2c0;">● Y</span>
+                            <span style="color: #64B5F6;">● Z</span>
+                        </div>
+                    </div>
+                    <div class="canvas-wrap">
+                        <canvas id="tsCanvas" height="85"></canvas>
+                        <div class="ts-scale-label top">+10</div>
+                        <div class="ts-scale-label zero">0</div>
+                        <div class="ts-scale-label btm">-10</div>
                     </div>
                 </div>
 
@@ -900,7 +1124,7 @@
         </div>
 
         <!-- BẢNG CHỌN HOẠT ĐỘNG (DRAWER KHI BẤM ☰) -->
-        <div class="drawer-overlay" id="activityDrawerOverlay" onclick="handleOverlayClick(event)">
+        <div class="drawer-overlay" id="activityDrawerOverlay" onclick="handleDrawerOverlayClick(event)">
             <div class="drawer-sheet" id="activityDrawerSheet">
                 <div class="drawer-header">
                     <div class="drawer-title-group">
@@ -928,6 +1152,19 @@
                 </div>
             </div>
         </div>
+
+        <!-- MODAL THÊM NGƯỜI THỰC HIỆN MỚI (KHÔNG GIỚI HẠN) -->
+        <div class="modal-overlay" id="addUserModal" onclick="handleAddUserOverlayClick(event)">
+            <div class="modal-box">
+                <div class="modal-title" id="txtAddUserTitle">👤 Thêm Người Thực Hiện Mới</div>
+                <div class="modal-desc" id="txtAddUserDesc">Nhập tên hoặc mã định danh cho thành viên mới (hỗ trợ nhiều người, không giới hạn):</div>
+                <input type="text" class="modal-input" id="newUserInput" placeholder="Ví dụ: Nam, Thảo, User 05...">
+                <div class="modal-actions">
+                    <button class="modal-btn modal-btn-cancel" onclick="closeAddUserModal()" id="btnCancelUser">Hủy</button>
+                    <button class="modal-btn modal-btn-save" onclick="saveNewUser()" id="btnSaveUser">Lưu & Chọn</button>
+                </div>
+            </div>
+        </div>
     </div>
 
     <script>
@@ -940,6 +1177,15 @@
         let startTimeStr = "";
         let timer = null;
         let storedFiles = [];
+
+        // Quản lý người thực hiện (Subject / Users) - Không giới hạn
+        let users = [
+            { id: "user01", name: "Khoa (User 01)" },
+            { id: "user02", name: "User 02" },
+            { id: "user03", name: "User 03" },
+            { id: "user04", name: "User 04" }
+        ];
+        let currentSubject = "user01";
 
         // Danh sách hoạt động đầy đủ + lưu hoạt động tùy chỉnh
         let activities = [
@@ -956,11 +1202,20 @@
         try {
             const saved = localStorage.getItem('icslab_imu_files');
             if (saved) storedFiles = JSON.parse(saved);
+
             const savedActs = localStorage.getItem('icslab_custom_acts');
             if (savedActs) {
                 const customList = JSON.parse(savedActs);
                 customList.forEach(c => {
                     if (!activities.some(a => a.id === c.id)) activities.push(c);
+                });
+            }
+
+            const savedUsers = localStorage.getItem('icslab_custom_users');
+            if (savedUsers) {
+                const customUsers = JSON.parse(savedUsers);
+                customUsers.forEach(u => {
+                    if (!users.some(existing => existing.id === u.id)) users.push(u);
                 });
             }
         } catch (e) {}
@@ -980,7 +1235,14 @@
                 addInputPlaceholder: "Ví dụ: Đạp xe, Cầu lông...",
                 btnSaveAct: "Lưu & Chọn",
                 card1Title: "👤 THIẾT LẬP NGƯỜI THỰC HIỆN",
+                btnAddUser: "➕ Thêm người",
                 lblSubject: "Người thực hiện phiên thu:",
+                addNewUserOpt: "➕ Thêm người mới...",
+                addUserTitle: "👤 Thêm Người Thực Hiện Mới",
+                addUserDesc: "Nhập tên hoặc mã định danh (hỗ trợ nhiều người, không giới hạn):",
+                addUserPlaceholder: "Ví dụ: Nam, Thảo, User 05...",
+                btnCancel: "Hủy",
+                btnSave: "Lưu & Chọn",
                 btnRecordStart: "BẮT ĐẦU THU DỮ LIỆU",
                 btnRecordStop: "DỪNG & LƯU",
                 terminalHeader: "CẢM BIẾN · REDMI NOTE 13 PRO",
@@ -989,6 +1251,7 @@
                 lblDurationTitle: "⏱ Thời gian thu",
                 lblClockReady: "🕒 Giờ hiện tại",
                 lblClockRec: "🕒 Bắt đầu lúc",
+                tsTitle: "SÓNG CHUỖI THỜI GIAN · LACC",
                 recNotStarted: "Chưa bắt đầu",
                 recInProgress: "Đang ghi dữ liệu...",
                 descLacc: "Gia tốc tuyến tính",
@@ -1014,8 +1277,15 @@
                 addBoxTitle: "Add custom activity to list",
                 addInputPlaceholder: "E.g.: Cycling, Badminton...",
                 btnSaveAct: "Save & Pick",
-                card1Title: "👤 SUBJECT SETTING",
+                card1Title: "👤 SUBJECT / PARTICIPANT SETTING",
+                btnAddUser: "➕ Add Person",
                 lblSubject: "Session Participant:",
+                addNewUserOpt: "➕ Add new participant...",
+                addUserTitle: "👤 Add New Participant",
+                addUserDesc: "Enter participant name or code (supports unlimited users):",
+                addUserPlaceholder: "E.g.: Alice, Bob, User 05...",
+                btnCancel: "Cancel",
+                btnSave: "Save & Pick",
                 btnRecordStart: "START RECORDING",
                 btnRecordStop: "STOP & SAVE",
                 terminalHeader: "SENSOR · REDMI NOTE 13 PRO",
@@ -1024,6 +1294,7 @@
                 lblDurationTitle: "⏱ Duration",
                 lblClockReady: "🕒 Current Time",
                 lblClockRec: "🕒 Started At",
+                tsTitle: "TIME SERIES WAVEFORM · LACC",
                 recNotStarted: "Idle",
                 recInProgress: "Recording stream...",
                 descLacc: "Linear Acceleration",
@@ -1065,6 +1336,86 @@
             }
         }, 1000);
         document.getElementById('clockCounter').innerText = formatClock(new Date());
+
+        // Quản lý người thực hiện (Subject list)
+        function renderUsersList() {
+            const select = document.getElementById('subjectSelect');
+            select.innerHTML = '';
+            const lang = i18n[currentLang];
+
+            users.forEach(u => {
+                const opt = document.createElement('option');
+                opt.value = u.id;
+                opt.innerText = u.name;
+                if (u.id === currentSubject) opt.selected = true;
+                select.appendChild(opt);
+            });
+
+            const addOpt = document.createElement('option');
+            addOpt.value = "__add_new__";
+            addOpt.innerText = lang.addNewUserOpt;
+            select.appendChild(addOpt);
+
+            updateFileName();
+        }
+
+        function onSubjectChange() {
+            const select = document.getElementById('subjectSelect');
+            if (select.value === '__add_new__') {
+                select.value = currentSubject;
+                openAddUserModal();
+                return;
+            }
+            currentSubject = select.value;
+            updateFileName();
+        }
+
+        function openAddUserModal() {
+            if (isRecording) {
+                alert(i18n[currentLang].alertCantSwitchWhileRec);
+                return;
+            }
+            document.getElementById('addUserModal').style.display = 'flex';
+            const input = document.getElementById('newUserInput');
+            input.value = '';
+            setTimeout(() => input.focus(), 150);
+        }
+
+        function closeAddUserModal() {
+            document.getElementById('addUserModal').style.display = 'none';
+        }
+
+        function handleAddUserOverlayClick(e) {
+            if (e.target.id === 'addUserModal') closeAddUserModal();
+        }
+
+        function saveNewUser() {
+            const input = document.getElementById('newUserInput');
+            const val = input.value.trim();
+            if (!val) return;
+
+            const nextNum = users.length + 1;
+            const slug = val.toLowerCase().replace(/[\s\W]+/g, '_');
+            const cleanId = `user${String(nextNum).padStart(2, '0')}_${slug}`;
+
+            const displayName = /user\s*\d+/i.test(val) ? val : `${val} (User ${nextNum})`;
+
+            const newUserObj = {
+                id: cleanId,
+                name: displayName
+            };
+
+            users.push(newUserObj);
+            try {
+                const savedUsers = JSON.parse(localStorage.getItem('icslab_custom_users') || '[]');
+                savedUsers.push(newUserObj);
+                localStorage.setItem('icslab_custom_users', JSON.stringify(savedUsers));
+            } catch (e) {}
+
+            currentSubject = cleanId;
+            renderUsersList();
+            closeAddUserModal();
+        }
 
         // Render toàn bộ các hoạt động vào bảng chọn (Drawer)
         function renderActivitiesGrid() {
@@ -1114,7 +1465,7 @@
             document.getElementById('activityDrawerOverlay').style.display = 'none';
         }
 
-        function handleOverlayClick(e) {
+        function handleDrawerOverlayClick(e) {
             if (e.target.id === 'activityDrawerOverlay') {
                 closeActivityDrawer();
             }
@@ -1171,7 +1522,15 @@
             document.getElementById('txtBtnSaveAct').innerText = lang.btnSaveAct;
 
             document.getElementById('txtCard1Title').innerText = lang.card1Title;
+            document.getElementById('btnAddUserHeader').innerText = lang.btnAddUser;
             document.getElementById('lblSubject').innerText = lang.lblSubject;
+            document.getElementById('txtAddUserTitle').innerText = lang.addUserTitle;
+            document.getElementById('txtAddUserDesc').innerText = lang.addUserDesc;
+            document.getElementById('newUserInput').placeholder = lang.addUserPlaceholder;
+            document.getElementById('btnCancelUser').innerText = lang.btnCancel;
+            document.getElementById('btnSaveUser').innerText = lang.btnSave;
+
+            document.getElementById('txtTsTitle').innerText = lang.tsTitle;
 
             if (!isRecording) {
                 document.getElementById('btnRecordText').innerText = lang.btnRecordStart;
@@ -1199,8 +1558,96 @@
             document.getElementById('lblBtnZip').innerText = lang.btnZip;
             document.getElementById('emptyFilesNotice').innerHTML = lang.emptyNotice;
 
+            renderUsersList();
             renderActivitiesGrid();
             updateSensorRateBadge();
+        }
+
+        // =======================================================
+        // ĐỒ THỊ CHUỖI THỜI GIAN (REAL-TIME TIME SERIES GRAPH)
+        // =======================================================
+        const tsCanvas = document.getElementById('tsCanvas');
+        const tsCtx = tsCanvas ? tsCanvas.getContext('2d') : null;
+        const maxPoints = 120; // 120 điểm trôi tương ứng ~2 giây dữ liệu
+        let tsBuffer = [];
+
+        function initCanvasSize() {
+            if (!tsCanvas) return;
+            const rect = tsCanvas.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            tsCanvas.width = (rect.width || 380) * dpr;
+            tsCanvas.height = 85 * dpr;
+        }
+        window.addEventListener('resize', initCanvasSize);
+
+        function pushTimeSeriesPoint(x, y, z) {
+            tsBuffer.push({ x: parseFloat(x) || 0, y: parseFloat(y) || 0, z: parseFloat(z) || 0 });
+            if (tsBuffer.length > maxPoints) {
+                tsBuffer.shift();
+            }
+        }
+
+        // Tạo sẵn baseline dữ liệu tĩnh ban đầu
+        for (let i = 0; i < maxPoints; i++) {
+            tsBuffer.push({ x: 0, y: 0, z: 0 });
+        }
+
+        function drawTimeSeries() {
+            if (!tsCanvas || !tsCtx) return;
+            const w = tsCanvas.width;
+            const h = tsCanvas.height;
+            const dpr = window.devicePixelRatio || 1;
+
+            tsCtx.clearRect(0, 0, w, h);
+
+            // Đường trung tâm 0 m/s²
+            const midY = h / 2;
+            tsCtx.strokeStyle = 'rgba(243, 235, 221, 0.2)';
+            tsCtx.lineWidth = 1 * dpr;
+            tsCtx.beginPath();
+            tsCtx.moveTo(0, midY);
+            tsCtx.lineTo(w, midY);
+            tsCtx.stroke();
+
+            // Đường biên tham chiếu trên dưới (+-10 m/s²)
+            tsCtx.strokeStyle = 'rgba(243, 235, 221, 0.08)';
+            tsCtx.beginPath();
+            tsCtx.moveTo(0, h * 0.15);
+            tsCtx.lineTo(w, h * 0.15);
+            tsCtx.moveTo(0, h * 0.85);
+            tsCtx.lineTo(w, h * 0.85);
+            tsCtx.stroke();
+
+            if (tsBuffer.length < 2) {
+                requestAnimationFrame(drawTimeSeries);
+                return;
+            }
+
+            const scale = (h * 0.35) / 10; // 10 m/s² ứng với 35% chiều cao canvas
+            const stepX = w / (maxPoints - 1);
+
+            function plotLine(color, key) {
+                tsCtx.strokeStyle = color;
+                tsCtx.lineWidth = 1.8 * dpr;
+                tsCtx.lineJoin = 'round';
+                tsCtx.lineCap = 'round';
+                tsCtx.beginPath();
+                for (let i = 0; i < tsBuffer.length; i++) {
+                    const px = i * stepX;
+                    const val = tsBuffer[i][key];
+                    const py = midY - (val * scale);
+                    const clampedPy = Math.max(2 * dpr, Math.min(h - 2 * dpr, py));
+                    if (i === 0) tsCtx.moveTo(px, clampedPy);
+                    else tsCtx.lineTo(px, clampedPy);
+                }
+                tsCtx.stroke();
+            }
+
+            plotLine('#FF6A1F', 'x'); // Trục X: Cam hoàng hôn
+            plotLine('#79f2c0', 'y'); // Trục Y: Xanh ngọc
+            plotLine('#64B5F6', 'z'); // Trục Z: Xanh dương
+
+            requestAnimationFrame(drawTimeSeries);
         }
 
         let curLacc = [0, 0, 0];
@@ -1236,6 +1683,7 @@
                     ];
                 }
 
+                pushTimeSeriesPoint(curLacc[0], curLacc[1], curLacc[2]);
                 updateLiveDisplay();
 
                 if (isRecording) {
@@ -1285,6 +1733,7 @@
 
         function showTab(tab) {
             closeActivityDrawer();
+            closeAddUserModal();
             document.getElementById('tabRecordView').style.display = (tab === 'record') ? 'flex' : 'none';
             document.getElementById('tabFilesView').style.display = (tab === 'files') ? 'flex' : 'none';
             document.getElementById('navBtnRecord').classList.toggle('active', tab === 'record');
@@ -1339,7 +1788,7 @@
                 btnText.innerText = lang.btnRecordStart;
                 updateSensorRateBadge();
 
-                const sub = document.getElementById('subjectSelect').value;
+                const sub = currentSubject;
                 const fileName = `imu_${sub}_${currentActivity}_${Date.now()}.csv`;
                 const durationSec = ((Date.now() - startTime) / 1000).toFixed(1);
 
@@ -1449,11 +1898,14 @@
         }
 
         function updateFileName() {
-            const sub = document.getElementById('subjectSelect').value;
+            const sub = currentSubject;
             document.getElementById('filePreview').innerText = `📄 imu_${sub}_${currentActivity}.csv`;
         }
 
         // Khởi tạo giao diện
+        initCanvasSize();
+        drawTimeSeries();
+        renderUsersList();
         renderActivitiesGrid();
         updateFileName();
         document.getElementById('filesCountBadge').innerText = storedFiles.length;
