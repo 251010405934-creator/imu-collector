@@ -1002,11 +1002,15 @@
                     </div>
                 </div>
 
-                <!-- Thanh hiển thị Thời gian thu & Giờ thực tế lúc thu -->
+                <!-- Thanh hiển thị Thời gian thu, Số bước chân & Giờ thực tế lúc thu -->
                 <div class="recording-time-bar" id="recTimeBar">
                     <div class="time-block">
                         <span class="time-label" id="lblDurationTitle">⏱ Thời gian thu</span>
                         <span class="time-value highlight" id="timeCounter">00:00.0</span>
+                    </div>
+                    <div class="time-block" style="text-align: center;">
+                        <span class="time-label" id="lblStepsTitle">👣 Số bước</span>
+                        <span class="time-value" style="color: #79f2c0;" id="stepCounter">0</span>
                     </div>
                     <div class="time-block" style="text-align: right;">
                         <span class="time-label" id="lblClockTitle">🕒 Thời điểm</span>
@@ -1249,6 +1253,7 @@
                 statusReady: "SẴN SÀNG",
                 statusRec: "ĐANG THU",
                 lblDurationTitle: "⏱ Thời gian thu",
+                lblStepsTitle: "👣 Số bước",
                 lblClockReady: "🕒 Giờ hiện tại",
                 lblClockRec: "🕒 Bắt đầu lúc",
                 tsTitle: "SÓNG CHUỖI THỜI GIAN · LACC",
@@ -1292,6 +1297,7 @@
                 statusReady: "READY",
                 statusRec: "RECORDING",
                 lblDurationTitle: "⏱ Duration",
+                lblStepsTitle: "👣 Steps",
                 lblClockReady: "🕒 Current Time",
                 lblClockRec: "🕒 Started At",
                 tsTitle: "TIME SERIES WAVEFORM · LACC",
@@ -1545,6 +1551,7 @@
 
             document.getElementById('txtTerminalHeader').innerText = lang.terminalHeader;
             document.getElementById('lblDurationTitle').innerText = lang.lblDurationTitle;
+            document.getElementById('lblStepsTitle').innerText = lang.lblStepsTitle;
             document.getElementById('descLacc').innerText = lang.descLacc;
             document.getElementById('descGyro').innerText = lang.descGyro;
             document.getElementById('descMagn').innerText = lang.descMagn;
@@ -1650,11 +1657,35 @@
             requestAnimationFrame(drawTimeSeries);
         }
 
+        let curAcc = [0, 0, 0];
         let curLacc = [0, 0, 0];
         let curGyro = [0, 0, 0];
         let curMagn = [-18.4, 32.1, -44.5];
         let hzCounter = 0;
         let currentHz = 0;
+
+        // Bộ đếm bước chân thời gian thực (Peak Detection trên độ lớn LAcc)
+        let stepCount = 0;
+        let smoothedMag = 0;
+        let aboveStepThreshold = false;
+        let lastStepTime = 0;
+        const STEP_HIGH_THRESH = 1.8;
+        const STEP_LOW_THRESH = 1.1;
+        const STEP_MIN_INTERVAL_MS = 260;
+
+        function detectStep(lx, ly, lz) {
+            const mag = Math.sqrt(lx * lx + ly * ly + lz * lz);
+            smoothedMag = smoothedMag * 0.75 + mag * 0.25;
+            const nowMs = Date.now();
+            if (smoothedMag > STEP_HIGH_THRESH && !aboveStepThreshold && (nowMs - lastStepTime) > STEP_MIN_INTERVAL_MS) {
+                stepCount++;
+                aboveStepThreshold = true;
+                lastStepTime = nowMs;
+                document.getElementById('stepCounter').innerText = stepCount;
+            } else if (smoothedMag < STEP_LOW_THRESH) {
+                aboveStepThreshold = false;
+            }
+        }
 
         function updateSensorRateBadge() {
             const lang = i18n[currentLang];
@@ -1671,6 +1702,13 @@
         if (window.DeviceMotionEvent) {
             window.addEventListener('devicemotion', (e) => {
                 hzCounter++;
+                if (e.accelerationIncludingGravity && e.accelerationIncludingGravity.x !== null) {
+                    curAcc = [
+                        e.accelerationIncludingGravity.x || 0,
+                        e.accelerationIncludingGravity.y || 0,
+                        e.accelerationIncludingGravity.z || 0
+                    ];
+                }
                 if (e.acceleration && e.acceleration.x !== null) {
                     curLacc = [e.acceleration.x || 0, e.acceleration.y || 0, e.acceleration.z || 0];
                 }
@@ -1683,6 +1721,7 @@
                     ];
                 }
 
+                detectStep(curLacc[0], curLacc[1], curLacc[2]);
                 pushTimeSeriesPoint(curLacc[0], curLacc[1], curLacc[2]);
                 updateLiveDisplay();
 
@@ -1691,6 +1730,7 @@
                     recordedRows.push([
                         nowNs,
                         currentActivity,
+                        curAcc[0].toFixed(4), curAcc[1].toFixed(4), curAcc[2].toFixed(4),
                         curLacc[0].toFixed(4), curLacc[1].toFixed(4), curLacc[2].toFixed(4),
                         curGyro[0].toFixed(4), curGyro[1].toFixed(4), curGyro[2].toFixed(4),
                         curMagn[0].toFixed(2), curMagn[1].toFixed(2), curMagn[2].toFixed(2)
@@ -1753,8 +1793,10 @@
 
                 isRecording = true;
                 sampleCount = 0;
+                stepCount = 0;
+                document.getElementById('stepCounter').innerText = '0';
                 recordedRows = [
-                    "timestamp_ns,label,laccX,laccY,laccZ,gyrX,gyrY,gyrZ,magX,magY,magZ"
+                    "timestamp_ns,label,accX,accY,accZ,laccX,laccY,laccZ,gyrX,gyrY,gyrZ,magX,magY,magZ"
                 ];
                 const startDate = new Date();
                 startTime = startDate.getTime();
@@ -1797,6 +1839,7 @@
                     activity: currentActivity,
                     sub: sub,
                     samples: sampleCount,
+                    steps: stepCount,
                     duration: durationSec,
                     recordedAt: startTimeStr,
                     content: recordedRows.join('\n')
@@ -1805,11 +1848,13 @@
 
                 document.getElementById('filesCountBadge').innerText = storedFiles.length;
 
-                alert(`${lang.alertSaved} ${sampleCount} ${lang.samplesUnit} (${durationSec}s)!\n👉 File: ${fileName}`);
+                alert(`${lang.alertSaved} ${sampleCount} ${lang.samplesUnit} (${durationSec}s · 👣 ${stepCount})!\n👉 File: ${fileName}`);
 
                 sampleCount = 0;
+                stepCount = 0;
                 document.getElementById('sampleCounter').innerText = `${lang.sampleCountText}0${lang.samplesUnit}`;
                 document.getElementById('timeCounter').innerText = '00:00.0';
+                document.getElementById('stepCounter').innerText = '0';
             }
         }
 
