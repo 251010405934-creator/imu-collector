@@ -1,1959 +1,706 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>IMU Motion Pro - ICSLab Phenikaa</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-    <style>
-        :root {
-            --primary: #013230;
-            --bg-cream: #F3EBDD;
-            --accent-orange: #FF6A1F;
-            --primary-light: #0d4a47;
-            --surface: #FFFFFF;
-            --text-dark: #121e1d;
-            --text-muted: #5e6d6b;
-            --border-light: rgba(1, 50, 48, 0.12);
-            --shadow-subtle: 0 4px 20px rgba(1, 50, 48, 0.08);
-            --shadow-active: 0 10px 30px rgba(255, 106, 31, 0.25);
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            user-select: none;
-            -webkit-tap-highlight-color: transparent;
-        }
-
-        body {
-            background-color: var(--bg-cream);
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-        }
-
-        .app-container {
-            width: 100%;
-            max-width: 480px;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            background-color: var(--bg-cream);
-            position: relative;
-        }
-
-        .status-bar-spacer { height: 10px; }
-
-        .screen-container {
-            flex: 1;
-            padding: 12px 18px 85px 18px;
-            display: flex;
-            flex-direction: column;
-            gap: 14px;
-        }
-
-        /* Header: Bên trái hiển thị hoạt động đang chọn + Góc phải nút 3 gạch ☰ và VI/EN */
-        .header-brand {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 4px 2px;
-            gap: 10px;
-        }
-
-        .brand-left {
-            display: flex;
-            flex-direction: column;
-            gap: 2px;
-            min-width: 0;
-            flex: 1;
-            cursor: pointer;
-            padding: 4px 8px 4px 2px;
-            border-radius: 12px;
-            transition: opacity 0.2s;
-        }
-
-        .brand-left:active {
-            opacity: 0.75;
-        }
-
-        .brand-title {
-            font-size: 22px;
-            font-weight: 800;
-            color: var(--primary);
-            letter-spacing: -0.5px;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .brand-sub {
-            font-size: 11px;
-            font-weight: 700;
-            color: var(--text-muted);
-            letter-spacing: 0.4px;
-            text-transform: uppercase;
-        }
-
-        .header-actions {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            flex-shrink: 0;
-        }
-
-        .lang-switch {
-            background: #FFFFFF;
-            border: 1.5px solid var(--primary);
-            border-radius: 20px;
-            padding: 2px 4px;
-            display: flex;
-            gap: 2px;
-            cursor: pointer;
-        }
-
-        .lang-opt {
-            padding: 4px 8px;
-            font-size: 10px;
-            font-weight: 800;
-            border-radius: 14px;
-            color: var(--primary);
-            transition: all 0.2s;
-        }
-
-        .lang-opt.active {
-            background-color: var(--accent-orange);
-            color: #FFFFFF;
-        }
-
-        /* Nút 3 gạch ☰ chọn hành động góc trên cùng bên phải */
-        .hamburger-btn {
-            background-color: var(--primary);
-            color: var(--bg-cream);
-            border: 1.5px solid var(--primary);
-            border-radius: 14px;
-            padding: 8px 13px;
-            font-family: inherit;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            gap: 7px;
-            box-shadow: var(--shadow-subtle);
-            transition: all 0.2s;
-        }
-
-        .hamburger-btn:hover {
-            background-color: var(--primary-light);
-        }
-
-        .hamburger-btn:active {
-            transform: scale(0.95);
-            background-color: var(--accent-orange);
-            border-color: var(--accent-orange);
-        }
-
-        .hamburger-icon {
-            font-size: 18px;
-            line-height: 1;
-            font-weight: 900;
-        }
-
-        .hamburger-label {
-            font-size: 12px;
-            font-weight: 700;
-            letter-spacing: 0.3px;
-        }
-
-        /* Card container */
-        .card {
-            background-color: var(--surface);
-            border-radius: 20px;
-            padding: 14px 16px;
-            box-shadow: var(--shadow-subtle);
-            border: 1px solid var(--border-light);
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        .card-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .card-title {
-            font-size: 12px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.8px;
-            color: var(--text-muted);
-        }
-
-        .btn-card-action {
-            background: rgba(255, 106, 31, 0.12);
-            color: var(--accent-orange);
-            border: 1px solid rgba(255, 106, 31, 0.3);
-            border-radius: 10px;
-            padding: 4px 10px;
-            font-size: 11px;
-            font-weight: 700;
-            cursor: pointer;
-            font-family: inherit;
-            transition: all 0.2s;
-        }
-
-        .btn-card-action:active {
-            background: var(--accent-orange);
-            color: #FFFFFF;
-        }
-
-        .select-group {
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-        }
-
-        .select-group label {
-            font-size: 12px;
-            font-weight: 600;
-            color: var(--primary);
-        }
-
-        .custom-select {
-            background: var(--bg-cream);
-            border: 1.5px solid var(--border-light);
-            padding: 11px 12px;
-            border-radius: 14px;
-            font-family: inherit;
-            font-size: 14px;
-            font-weight: 600;
-            color: var(--primary);
-            outline: none;
-            width: 100%;
-        }
-
-        .custom-select:focus {
-            border-color: var(--accent-orange);
-        }
-
-        .btn-quick-add {
-            background: var(--primary);
-            color: var(--bg-cream);
-            border: none;
-            border-radius: 12px;
-            width: 44px;
-            height: 44px;
-            font-size: 16px;
-            font-weight: 700;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            flex-shrink: 0;
-            transition: all 0.2s;
-        }
-
-        .btn-quick-add:active {
-            background: var(--accent-orange);
-            transform: scale(0.95);
-        }
-
-        /* Nút Bắt đầu thu / Dừng thu */
-        .btn-record {
-            width: 100%;
-            height: 58px;
-            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
-            color: var(--bg-cream);
-            border: none;
-            border-radius: 18px;
-            font-size: 16px;
-            font-weight: 700;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-            box-shadow: var(--shadow-subtle);
-            transition: all 0.2s;
-        }
-
-        .btn-record.recording {
-            background: linear-gradient(135deg, var(--accent-orange) 0%, #e0530b 100%) !important;
-            color: #FFFFFF !important;
-            animation: recordPulse 2s infinite;
-        }
-
-        @keyframes recordPulse {
-            0% { box-shadow: 0 0 0 0 rgba(255, 106, 31, 0.5); }
-            70% { box-shadow: 0 0 0 14px rgba(255, 106, 31, 0); }
-            100% { box-shadow: 0 0 0 0 rgba(255, 106, 31, 0); }
-        }
-
-        .rec-dot {
-            width: 10px;
-            height: 10px;
-            border-radius: 50%;
-            background-color: currentColor;
-        }
-
-        .file-preview-pill {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 11px;
-            font-weight: 500;
-            color: var(--primary);
-            background: rgba(1, 50, 48, 0.07);
-            padding: 6px 12px;
-            border-radius: 10px;
-            text-align: center;
-            margin-top: 4px;
-            word-break: break-all;
-        }
-
-        /* 3 Cảm Biến Riêng Biệt (LAcc, Gyro, Magn) + Time Series Waveform */
-        .terminal-card {
-            background-color: var(--primary);
-            color: var(--bg-cream);
-            border-radius: 20px;
-            padding: 14px 15px;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            box-shadow: var(--shadow-subtle);
-        }
-
-        .terminal-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            font-size: 10.5px;
-            color: rgba(243, 235, 221, 0.8);
-            font-weight: 700;
-            border-bottom: 1px solid rgba(243, 235, 221, 0.14);
-            padding-bottom: 7px;
-        }
-
-        .live-indicator {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            color: #79f2c0;
-            font-weight: 700;
-        }
-
-        .live-indicator.is-rec {
-            color: #FFB38A;
-        }
-
-        .live-dot {
-            width: 7px;
-            height: 7px;
-            background-color: #79f2c0;
-            border-radius: 50%;
-            box-shadow: 0 0 8px #79f2c0;
-        }
-
-        .live-indicator.is-rec .live-dot {
-            background-color: var(--accent-orange);
-            box-shadow: 0 0 10px var(--accent-orange);
-        }
-
-        /* Thanh thời gian thu */
-        .recording-time-bar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background: rgba(255, 255, 255, 0.08);
-            border: 1px solid rgba(243, 235, 221, 0.14);
-            border-radius: 12px;
-            padding: 8px 12px;
-            font-family: 'JetBrains Mono', monospace;
-        }
-
-        .recording-time-bar.active-rec {
-            background: rgba(255, 106, 31, 0.18);
-            border-color: rgba(255, 106, 31, 0.65);
-        }
-
-        .time-block {
-            display: flex;
-            flex-direction: column;
-            gap: 2px;
-        }
-
-        .time-label {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            font-size: 9.5px;
-            font-weight: 600;
-            text-transform: uppercase;
-            color: rgba(243, 235, 221, 0.65);
-            letter-spacing: 0.4px;
-        }
-
-        .time-value {
-            font-size: 15px;
-            font-weight: 700;
-            color: #FFFFFF;
-        }
-
-        .time-value.highlight {
-            color: var(--accent-orange);
-        }
-
-        /* =======================================================
-           ĐỒ THỊ SÓNG CHUỖI THỜI GIAN REAL-TIME (TIME SERIES GRAPH)
-           ======================================================= */
-        .timeseries-box {
-            background: rgba(0, 0, 0, 0.22);
-            border: 1px solid rgba(243, 235, 221, 0.14);
-            border-radius: 14px;
-            padding: 9px 10px;
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-        }
-
-        .timeseries-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .timeseries-title-wrap {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .timeseries-tag {
-            background: var(--accent-orange);
-            color: white;
-            font-size: 9px;
-            font-weight: 800;
-            padding: 2px 6px;
-            border-radius: 5px;
-            letter-spacing: 0.5px;
-        }
-
-        .timeseries-title {
-            font-size: 10px;
-            font-weight: 700;
-            color: rgba(243, 235, 221, 0.95);
-            letter-spacing: 0.4px;
-            text-transform: uppercase;
-        }
-
-        .timeseries-legend {
-            display: flex;
-            gap: 8px;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 10px;
-            font-weight: 700;
-        }
-
-        .canvas-wrap {
-            position: relative;
-            width: 100%;
-            height: 85px;
-        }
-
-        #tsCanvas {
-            width: 100%;
-            height: 85px;
-            display: block;
-            border-radius: 8px;
-            background: rgba(0, 0, 0, 0.35);
-        }
-
-        .ts-scale-label {
-            position: absolute;
-            right: 6px;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 8px;
-            color: rgba(243, 235, 221, 0.5);
-            pointer-events: none;
-        }
-
-        .ts-scale-label.top { top: 3px; }
-        .ts-scale-label.zero { top: calc(50% - 6px); }
-        .ts-scale-label.btm { bottom: 3px; }
-
-        /* Bảng giá trị số cảm biến */
-        .sensor-stream-table {
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-        }
-
-        .sensor-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            background: rgba(243, 235, 221, 0.05);
-            padding: 7px 10px;
-            border-radius: 10px;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 11px;
-        }
-
-        .sensor-info {
-            display: flex;
-            flex-direction: column;
-            min-width: 95px;
-        }
-
-        .sensor-name {
-            color: var(--accent-orange);
-            font-weight: 700;
-        }
-
-        .sensor-desc {
-            font-size: 9px;
-            color: rgba(243, 235, 221, 0.65);
-            font-family: 'Plus Jakarta Sans', sans-serif;
-        }
-
-        .sensor-values {
-            display: flex;
-            gap: 6px;
-            color: var(--bg-cream);
-        }
-
-        .val-item {
-            min-width: 46px;
-            text-align: right;
-        }
-
-        .sensor-unit {
-            font-size: 9px;
-            color: rgba(243, 235, 221, 0.55);
-            min-width: 26px;
-            text-align: right;
-        }
-
-        .sensor-footer {
-            display: flex;
-            justify-content: space-between;
-            padding-top: 6px;
-            border-top: 1px solid rgba(243, 235, 221, 0.14);
-            font-size: 11px;
-            font-family: 'JetBrains Mono', monospace;
-            color: rgba(243, 235, 221, 0.9);
-        }
-
-        /* Bottom Nav */
-        .bottom-nav {
-            position: fixed;
-            bottom: 0;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 100%;
-            max-width: 480px;
-            height: 64px;
-            background: #FFFFFF;
-            border-top: 1px solid var(--border-light);
-            display: flex;
-            justify-content: space-around;
-            align-items: center;
-            z-index: 1000;
-        }
-
-        .nav-item {
-            flex: 1;
-            height: 100%;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 3px;
-            cursor: pointer;
-            color: var(--text-muted);
-        }
-
-        .nav-item.active {
-            color: var(--accent-orange);
-            font-weight: 700;
-        }
-
-        .nav-icon { font-size: 18px; }
-        .nav-label { font-size: 11px; }
-
-        /* Tab Files */
-        #tabFilesView { display: none; }
-        
-        .zip-export-card {
-            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
-            color: var(--bg-cream);
-            border-radius: 18px;
-            padding: 14px 16px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 8px;
-            box-shadow: var(--shadow-subtle);
-        }
-
-        .btn-zip-all {
-            background-color: var(--accent-orange);
-            color: white;
-            border: none;
-            padding: 10px 16px;
-            border-radius: 12px;
-            font-weight: 700;
-            font-size: 13px;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            box-shadow: 0 4px 12px rgba(255, 106, 31, 0.3);
-        }
-
-        .file-list-card {
-            background: white;
-            border-radius: 16px;
-            padding: 14px;
-            border: 1px solid var(--border-light);
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            box-shadow: var(--shadow-subtle);
-        }
-
-        .file-card-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-        }
-
-        .file-card-actions {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding-top: 6px;
-            border-top: 1px solid var(--border-light);
-        }
-
-        .btn-action-small {
-            background: var(--bg-cream);
-            color: var(--primary);
-            border: none;
-            padding: 5px 10px;
-            border-radius: 8px;
-            font-size: 11px;
-            font-weight: 700;
-            cursor: pointer;
-        }
-
-        /* =======================================================
-           BẢNG CHỌN HOẠT ĐỘNG (ACTION DRAWER KHI BẤM ☰)
-           ======================================================= */
-        .drawer-overlay {
-            position: fixed;
-            inset: 0;
-            background: rgba(1, 50, 48, 0.6);
-            backdrop-filter: blur(4px);
-            z-index: 2000;
-            display: none;
-            justify-content: center;
-            align-items: flex-end;
-        }
-
-        .drawer-sheet {
-            width: 100%;
-            max-width: 480px;
-            background: var(--surface);
-            border-radius: 28px 28px 0 0;
-            padding: 20px 18px 30px 18px;
-            box-shadow: 0 -10px 40px rgba(1, 50, 48, 0.25);
-            display: flex;
-            flex-direction: column;
-            gap: 14px;
-            max-height: 85vh;
-            overflow-y: auto;
-            animation: drawerSlideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-
-        @keyframes drawerSlideUp {
-            from { transform: translateY(100%); }
-            to { transform: translateY(0); }
-        }
-
-        .drawer-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 1px solid var(--border-light);
-            padding-bottom: 12px;
-        }
-
-        .drawer-title-group {
-            display: flex;
-            flex-direction: column;
-            gap: 2px;
-        }
-
-        .drawer-title {
-            font-size: 18px;
-            font-weight: 800;
-            color: var(--primary);
-        }
-
-        .drawer-subtitle {
-            font-size: 11.5px;
-            color: var(--text-muted);
-            font-weight: 600;
-        }
-
-        .drawer-close-btn {
-            background: var(--bg-cream);
-            border: none;
-            width: 34px;
-            height: 34px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 16px;
-            font-weight: 700;
-            color: var(--primary);
-            cursor: pointer;
-        }
-
-        .activities-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 10px;
-            padding: 4px 0;
-        }
-
-        .activity-card {
-            background: var(--bg-cream);
-            border: 2px solid transparent;
-            border-radius: 16px;
-            padding: 12px 14px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            cursor: pointer;
-            transition: all 0.2s;
-            position: relative;
-        }
-
-        .activity-card:hover {
-            border-color: rgba(1, 50, 48, 0.2);
-        }
-
-        .activity-card:active {
-            transform: scale(0.97);
-        }
-
-        .activity-card.active {
-            background: #FFFFFF;
-            border-color: var(--accent-orange);
-            box-shadow: 0 4px 16px rgba(255, 106, 31, 0.2);
-        }
-
-        .act-icon {
-            font-size: 24px;
-            line-height: 1;
-        }
-
-        .act-info {
-            display: flex;
-            flex-direction: column;
-            min-width: 0;
-            flex: 1;
-        }
-
-        .act-name {
-            font-size: 14px;
-            font-weight: 700;
-            color: var(--primary);
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        .activity-card.active .act-name {
-            color: var(--accent-orange);
-        }
-
-        .act-check {
-            font-size: 10px;
-            font-weight: 800;
-            color: var(--accent-orange);
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        .add-activity-box {
-            background: #F9F7F2;
-            border: 1.5px dashed var(--accent-orange);
-            border-radius: 18px;
-            padding: 12px 14px;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-
-        .add-act-title {
-            font-size: 12px;
-            font-weight: 700;
-            color: var(--accent-orange);
-            display: flex;
-            align-items: center;
-            gap: 5px;
-        }
-
-        .add-act-row {
-            display: flex;
-            gap: 8px;
-        }
-
-        .add-act-input {
-            flex: 1;
-            padding: 10px 12px;
-            border-radius: 12px;
-            border: 1px solid var(--border-light);
-            background: #FFFFFF;
-            font-family: inherit;
-            font-size: 13px;
-            color: var(--primary);
-            outline: none;
-        }
-
-        .add-act-input:focus {
-            border-color: var(--accent-orange);
-        }
-
-        .btn-add-act {
-            background-color: var(--accent-orange);
-            color: #FFFFFF;
-            border: none;
-            padding: 0 16px;
-            border-radius: 12px;
-            font-family: inherit;
-            font-size: 13px;
-            font-weight: 700;
-            cursor: pointer;
-            white-space: nowrap;
-            display: flex;
-            align-items: center;
-            gap: 4px;
-        }
-
-        .btn-add-act:active {
-            transform: scale(0.96);
-        }
-
-        /* =======================================================
-           MODAL THÊM NGƯỜI THỰC HIỆN MỚI (KHÔNG GIỚI HẠN SỐ NGƯỜI)
-           ======================================================= */
-        .modal-overlay {
-            position: fixed;
-            inset: 0;
-            background: rgba(1, 50, 48, 0.65);
-            backdrop-filter: blur(5px);
-            z-index: 2200;
-            display: none;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-        }
-
-        .modal-box {
-            background: var(--surface);
-            border-radius: 24px;
-            padding: 22px;
-            width: 100%;
-            max-width: 380px;
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-            box-shadow: 0 20px 50px rgba(1, 50, 48, 0.35);
-            animation: modalPop 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-
-        @keyframes modalPop {
-            from { opacity: 0; transform: scale(0.92); }
-            to { opacity: 1; transform: scale(1); }
-        }
-
-        .modal-title {
-            font-size: 16px;
-            font-weight: 800;
-            color: var(--primary);
-        }
-
-        .modal-desc {
-            font-size: 12px;
-            color: var(--text-muted);
-            line-height: 1.4;
-        }
-
-        .modal-input {
-            width: 100%;
-            padding: 12px 14px;
-            border-radius: 14px;
-            border: 1.5px solid var(--border-light);
-            font-family: inherit;
-            font-size: 14px;
-            color: var(--primary);
-            outline: none;
-        }
-
-        .modal-input:focus {
-            border-color: var(--accent-orange);
-        }
-
-        .modal-actions {
-            display: flex;
-            gap: 10px;
-            justify-content: flex-end;
-            margin-top: 4px;
-        }
-
-        .modal-btn {
-            padding: 10px 18px;
-            border-radius: 12px;
-            font-size: 13px;
-            font-weight: 700;
-            cursor: pointer;
-            border: none;
-            font-family: inherit;
-        }
-
-        .modal-btn-cancel {
-            background: var(--bg-cream);
-            color: var(--text-dark);
-        }
-
-        .modal-btn-save {
-            background: var(--accent-orange);
-            color: white;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>IMU 3 Hành Động — Mobile Collector</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <style>
+    :root {
+      --primary: #013230;
+      --cream: #F3EBDD;
+      --orange: #FF6A1F;
+      --mint: #79F2C0;
+      --blue: #60A5FA;
+      --card: #FFFFFF;
+      --muted: #5E6D6B;
+      --border: rgba(1, 50, 48, 0.14);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--cream);
+      color: #121E1D;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+    }
+    .app {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      padding: 14px 14px 82px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 4px 2px;
+    }
+    .header h1 { font-size: 20px; font-weight: 800; color: var(--primary); }
+    .header small { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+    .hz-pill {
+      background: var(--primary);
+      color: var(--mint);
+      padding: 6px 11px;
+      border-radius: 20px;
+      font-size: 11.5px;
+      font-weight: 800;
+      font-family: ui-monospace, monospace;
+    }
+    .hz-pill.rec { background: var(--orange); color: #FFF; }
+
+    .card {
+      background: var(--card);
+      border-radius: 18px;
+      padding: 13px 14px;
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 16px rgba(1, 50, 48, 0.06);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .card-title { font-size: 11.5px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+
+    .act-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .act-btn {
+      border: 2px solid var(--border);
+      background: #FAF7F1;
+      border-radius: 14px;
+      padding: 12px 6px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      transition: 0.15s;
+    }
+    .act-btn .ico { font-size: 24px; line-height: 1; }
+    .act-btn .name { font-size: 12px; font-weight: 800; color: var(--primary); text-align: center; line-height: 1.2; }
+    .act-btn .code { font-size: 10px; color: var(--muted); font-family: ui-monospace, monospace; }
+    .act-btn.active {
+      background: #FFF3EC;
+      border-color: var(--orange);
+      box-shadow: 0 4px 12px rgba(255, 106, 31, 0.2);
+    }
+    .act-btn.active .name { color: var(--orange); }
+
+    .person-row { display: flex; gap: 8px; align-items: center; }
+    .person-input {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: #FAF7F1;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--primary);
+      outline: none;
+    }
+    .person-input:focus { border-color: var(--orange); }
+    .file-preview {
+      font-family: ui-monospace, monospace;
+      font-size: 10.5px;
+      color: var(--primary);
+      background: rgba(1, 50, 48, 0.06);
+      padding: 5px 10px;
+      border-radius: 8px;
+      text-align: center;
+      word-break: break-all;
+    }
+
+    .btn-record {
+      width: 100%;
+      height: 58px;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--primary), #0d4a47);
+      color: var(--cream);
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 6px 20px rgba(1, 50, 48, 0.16);
+    }
+    .btn-record.recording {
+      background: linear-gradient(135deg, var(--orange), #E0530B);
+      color: #FFF;
+      animation: pulse 1.6s infinite;
+    }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(255, 106, 31, 0.45); }
+      70% { box-shadow: 0 0 0 13px rgba(255, 106, 31, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(255, 106, 31, 0); }
+    }
+
+    .terminal {
+      background: var(--primary);
+      color: var(--cream);
+      border-radius: 18px;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+    .stat {
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 7px 9px;
+    }
+    .stat .k { font-size: 9.5px; color: rgba(243, 235, 221, 0.65); text-transform: uppercase; font-weight: 700; }
+    .stat .v { font-size: 15px; font-weight: 800; font-family: ui-monospace, monospace; margin-top: 2px; }
+
+    .plot-head { display: flex; justify-content: space-between; align-items: center; font-size: 10.5px; font-weight: 700; }
+    .plot-switch { display: flex; gap: 6px; }
+    .plot-tab {
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: transparent;
+      color: var(--cream);
+      padding: 3px 9px;
+      border-radius: 8px;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .plot-tab.active { background: var(--orange); border-color: var(--orange); color: #FFF; }
+    canvas { width: 100%; height: 115px; background: rgba(0, 0, 0, 0.34); border-radius: 10px; display: block; }
+
+    .vals { display: flex; flex-direction: column; gap: 5px; font-family: ui-monospace, monospace; font-size: 11.5px; }
+    .val-row {
+      display: flex;
+      justify-content: space-between;
+      background: rgba(255, 255, 255, 0.06);
+      padding: 6px 10px;
+      border-radius: 9px;
+    }
+    .val-row b { color: var(--orange); }
+
+    .zip-card {
+      background: var(--primary);
+      color: var(--cream);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .btn-zip {
+      background: var(--orange);
+      color: #FFF;
+      border: none;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .file-card {
+      background: #FFF;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .file-top { display: flex; justify-content: space-between; align-items: center; }
+    .badge {
+      background: #FFF3EC;
+      color: var(--orange);
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 8px;
+    }
+    .file-bot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      padding-top: 7px;
+    }
+    .btn-sm {
+      background: var(--cream);
+      color: var(--primary);
+      border: none;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      height: 64px;
+      background: #FFF;
+      border-top: 1px solid var(--border);
+      display: flex;
+      z-index: 100;
+    }
+    .nav-btn {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .nav-btn.active { color: var(--orange); }
+    .nav-btn .ni { font-size: 19px; }
+
+    .note {
+      font-size: 11px;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.4;
+    }
+  </style>
 </head>
 <body>
+  <div class="app">
+    <!-- TAB 1: THU DỮ LIỆU -->
+    <div id="viewRecord" style="display:flex;flex-direction:column;gap:12px;">
+      <div class="header">
+        <div>
+          <h1 id="topTitle">🟢 Để yên</h1>
+          <small>IMU 3 Hành Động · Mobile Collector</small>
+        </div>
+        <div class="hz-pill" id="hzBadge">0 Hz</div>
+      </div>
 
-    <div class="app-container">
-        <div class="status-bar-spacer"></div>
-
-        <!-- TAB 1: THU DỮ LIỆU -->
-        <div class="screen-container" id="tabRecordView">
-            <!-- Header: Bên trái hiển thị Hoạt động đang chọn (chạm vào sẽ mở menu), góc phải là VI/EN + Nút 3 gạch ☰ -->
-            <div class="header-brand">
-                <div class="brand-left" onclick="openActivityDrawer()" title="Bấm để đổi hoạt động">
-                    <div class="brand-title" id="topActivityTitle">🚶 Đi bộ</div>
-                    <div class="brand-sub" id="topBrandSub">ICSLAB · PHENIKAA</div>
-                </div>
-                <div class="header-actions">
-                    <div class="lang-switch" onclick="toggleLanguage()">
-                        <div class="lang-opt active" id="optVI">VI</div>
-                        <div class="lang-opt" id="optEN">EN</div>
-                    </div>
-                    <button class="hamburger-btn" id="hamburgerBtn" onclick="openActivityDrawer()" title="Chọn hoạt động">
-                        <span class="hamburger-icon">☰</span>
-                        <span class="hamburger-label" id="txtMenuBtn">Hoạt động</span>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Card: Thiết lập Người thực hiện (Hỗ trợ thêm không giới hạn người) -->
-            <div class="card">
-                <div class="card-header">
-                    <span class="card-title" id="txtCard1Title">👤 THIẾT LẬP NGƯỜI THỰC HIỆN</span>
-                    <button class="btn-card-action" onclick="openAddUserModal()" id="btnAddUserHeader">➕ Thêm người</button>
-                </div>
-                <div class="select-group">
-                    <label id="lblSubject">Người thực hiện phiên thu:</label>
-                    <div style="display: flex; gap: 8px; align-items: center;">
-                        <select class="custom-select" id="subjectSelect" onchange="onSubjectChange()" style="flex: 1;"></select>
-                        <button class="btn-quick-add" onclick="openAddUserModal()" title="Thêm người thực hiện mới">➕</button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Nút Record & Tên file mẫu -->
-            <div style="display: flex; flex-direction: column; gap: 4px;">
-                <button class="btn-record" id="btnRecord" onclick="toggleRecord()">
-                    <div class="rec-dot"></div>
-                    <span id="btnRecordText">BẮT ĐẦU THU DỮ LIỆU</span>
-                </button>
-                <div class="file-preview-pill" id="filePreview">📄 imu_user01_walking.csv</div>
-            </div>
-
-            <!-- Console Sensor: 3 Cảm Biến + ĐỒ THỊ SÓNG CHUỖI THỜI GIAN (TIME SERIES) -->
-            <div class="terminal-card">
-                <div class="terminal-header">
-                    <span id="txtTerminalHeader">CẢM BIẾN · REDMI NOTE 13 PRO</span>
-                    <div class="live-indicator" id="liveIndicator">
-                        <div class="live-dot"></div>
-                        <span id="sensorRate">SẴN SÀNG · 0 Hz</span>
-                    </div>
-                </div>
-
-                <!-- Thanh hiển thị Thời gian thu, Số bước chân & Giờ thực tế lúc thu -->
-                <div class="recording-time-bar" id="recTimeBar">
-                    <div class="time-block">
-                        <span class="time-label" id="lblDurationTitle">⏱ Thời gian thu</span>
-                        <span class="time-value highlight" id="timeCounter">00:00.0</span>
-                    </div>
-                    <div class="time-block" style="text-align: center;">
-                        <span class="time-label" id="lblStepsTitle">👣 Số bước</span>
-                        <span class="time-value" style="color: #79f2c0;" id="stepCounter">0</span>
-                    </div>
-                    <div class="time-block" style="text-align: right;">
-                        <span class="time-label" id="lblClockTitle">🕒 Thời điểm</span>
-                        <span class="time-value" id="clockCounter">--:--:--</span>
-                    </div>
-                </div>
-
-                <!-- ĐỒ THỊ CHUỖI THỜI GIAN REAL-TIME (TIME SERIES WAVEFORM) -->
-                <div class="timeseries-box">
-                    <div class="timeseries-header">
-                        <div class="timeseries-title-wrap">
-                            <span class="timeseries-tag">TIME SERIES</span>
-                            <span class="timeseries-title" id="txtTsTitle">SÓNG CHUỖI THỜI GIAN · LACC</span>
-                        </div>
-                        <div class="timeseries-legend">
-                            <span style="color: #FF6A1F;">● X</span>
-                            <span style="color: #79f2c0;">● Y</span>
-                            <span style="color: #64B5F6;">● Z</span>
-                        </div>
-                    </div>
-                    <div class="canvas-wrap">
-                        <canvas id="tsCanvas" height="85"></canvas>
-                        <div class="ts-scale-label top">+10</div>
-                        <div class="ts-scale-label zero">0</div>
-                        <div class="ts-scale-label btm">-10</div>
-                    </div>
-                </div>
-
-                <div class="sensor-stream-table">
-                    <!-- Dòng 1: LAcc (Linear Acceleration) -->
-                    <div class="sensor-row">
-                        <div class="sensor-info">
-                            <span class="sensor-name">LAcc</span>
-                            <span class="sensor-desc" id="descLacc">Gia tốc tuyến tính</span>
-                        </div>
-                        <div class="sensor-values">
-                            <span class="val-item" id="laccX">+0.000</span>
-                            <span class="val-item" id="laccY">+0.000</span>
-                            <span class="val-item" id="laccZ">+0.000</span>
-                        </div>
-                        <span class="sensor-unit">m/s²</span>
-                    </div>
-
-                    <!-- Dòng 2: Gyro (Angular Velocity) -->
-                    <div class="sensor-row">
-                        <div class="sensor-info">
-                            <span class="sensor-name">Gyro</span>
-                            <span class="sensor-desc" id="descGyro">Vận tốc góc xoay</span>
-                        </div>
-                        <div class="sensor-values">
-                            <span class="val-item" id="gyroX">+0.000</span>
-                            <span class="val-item" id="gyroY">+0.000</span>
-                            <span class="val-item" id="gyroZ">+0.000</span>
-                        </div>
-                        <span class="sensor-unit">rad/s</span>
-                    </div>
-
-                    <!-- Dòng 3: Magn (Magnetic Field) -->
-                    <div class="sensor-row">
-                        <div class="sensor-info">
-                            <span class="sensor-name">Magn</span>
-                            <span class="sensor-desc" id="descMagn">Từ trường hướng</span>
-                        </div>
-                        <div class="sensor-values">
-                            <span class="val-item" id="magnX">-18.40</span>
-                            <span class="val-item" id="magnY">+32.10</span>
-                            <span class="val-item" id="magnZ">-44.50</span>
-                        </div>
-                        <span class="sensor-unit">µT</span>
-                    </div>
-                </div>
-
-                <div class="sensor-footer">
-                    <span id="sampleCounter">Đã ghi: 0 mẫu</span>
-                    <span id="recStartStamp">Chưa bắt đầu</span>
-                </div>
-            </div>
+      <div class="card">
+        <span class="card-title">1. Chọn hành động cần thu</span>
+        <div class="act-grid">
+          <button class="act-btn active" onclick="selectAct('still', this)">
+            <span class="ico">🟢</span>
+            <span class="name">Để yên</span>
+            <span class="code">still</span>
+          </button>
+          <button class="act-btn" onclick="selectAct('up_down', this)">
+            <span class="ico">↕️</span>
+            <span class="name">Đưa lên đưa xuống</span>
+            <span class="code">up_down</span>
+          </button>
+          <button class="act-btn" onclick="selectAct('shake_side', this)">
+            <span class="ico">↔️</span>
+            <span class="name">Lắc ngang</span>
+            <span class="code">shake_side</span>
+          </button>
         </div>
 
-        <!-- TAB 2: TỆP ĐÃ THU (Quản lý & Tải trọn bộ ZIP) -->
-        <div class="screen-container" id="tabFilesView">
-            <div class="header-brand">
-                <div class="brand-title" id="txtFilesTitle">📂 Quản Lý Tệp Đã Thu</div>
-            </div>
+        <div class="person-row">
+          <label style="font-size:12px;font-weight:800;color:var(--primary);white-space:nowrap;">Người thu:</label>
+          <input class="person-input" id="personInput" value="person01" placeholder="Ví dụ: khoa, person02" />
+        </div>
+        <div class="file-preview" id="filePreview">📄 still_person01_*.csv</div>
+      </div>
 
-            <!-- Card Tải Toàn Bộ Dưới Dạng File ZIP -->
-            <div class="zip-export-card">
-                <div>
-                    <div style="font-weight: 800; font-size: 15px;" id="txtZipHeader">Trọn bộ dữ liệu</div>
-                    <div style="font-size: 11px; opacity: 0.8;" id="txtZipSub">Đang lưu: <span id="filesCountBadge">0</span> tệp CSV</div>
-                </div>
-                <button class="btn-zip-all" onclick="downloadAllAsZip()">
-                    <span id="lblBtnZip">📦 TẢI FILE ZIP</span>
-                </button>
-            </div>
+      <button class="btn-record" id="btnRecord" onclick="toggleRecord()">
+        <span id="btnRecordText">● BẮT ĐẦU THU DỮ LIỆU</span>
+      </button>
 
-            <!-- Danh sách từng tệp đã thu -->
-            <div id="savedFilesContainer" style="display: flex; flex-direction: column; gap: 10px;">
-                <div id="emptyFilesNotice" style="font-size: 13px; color: #777; text-align: center; padding: 40px 10px;">
-                    Chưa có tệp nào được ghi.<br>Hãy bấm 'Bắt đầu thu' ở tab trước!
-                </div>
-            </div>
+      <div class="terminal">
+        <div class="stats-row">
+          <div class="stat">
+            <div class="k">Thời gian</div>
+            <div class="v" id="timeVal" style="color:var(--orange);">00:00.0</div>
+          </div>
+          <div class="stat">
+            <div class="k">Đã ghi</div>
+            <div class="v" id="sampleVal" style="color:var(--mint);">0</div>
+          </div>
+          <div class="stat">
+            <div class="k">Giờ thu</div>
+            <div class="v" id="clockVal" style="font-size:13.5px;">--:--:--</div>
+          </div>
         </div>
 
-        <!-- Bottom Navigation -->
-        <div class="bottom-nav">
-            <div class="nav-item active" id="navBtnRecord" onclick="showTab('record')">
-                <span class="nav-icon">⏺</span>
-                <span class="nav-label" id="lblNavRecord">Thu Dữ Liệu</span>
-            </div>
-            <div class="nav-item" id="navBtnFiles" onclick="showTab('files')">
-                <span class="nav-icon">📁</span>
-                <span class="nav-label" id="lblNavFiles">Tệp Đã Thu</span>
-            </div>
+        <div class="plot-head">
+          <span>
+            SÓNG TIME SERIES
+            <span style="color:var(--orange);margin-left:6px;">● X</span>
+            <span style="color:var(--mint);margin-left:4px;">● Y</span>
+            <span style="color:var(--blue);margin-left:4px;">● Z</span>
+          </span>
+          <div class="plot-switch">
+            <button class="plot-tab active" id="tabAcc" onclick="setPlot('acc')">Acc (g)</button>
+            <button class="plot-tab" id="tabGyr" onclick="setPlot('gyro')">Gyro (dps)</button>
+          </div>
         </div>
+        <canvas id="tsCanvas" height="115"></canvas>
 
-        <!-- BẢNG CHỌN HOẠT ĐỘNG (DRAWER KHI BẤM ☰) -->
-        <div class="drawer-overlay" id="activityDrawerOverlay" onclick="handleDrawerOverlayClick(event)">
-            <div class="drawer-sheet" id="activityDrawerSheet">
-                <div class="drawer-header">
-                    <div class="drawer-title-group">
-                        <span class="drawer-title" id="txtDrawerTitle">🎯 Chọn hoạt động</span>
-                        <span class="drawer-subtitle" id="txtDrawerSubtitle">Chạm để chọn hoặc thêm hành động mới</span>
-                    </div>
-                    <button class="drawer-close-btn" onclick="closeActivityDrawer()" title="Đóng">✕</button>
-                </div>
-
-                <!-- Lưới danh sách toàn bộ các hành động -->
-                <div class="activities-grid" id="activitiesGrid"></div>
-
-                <!-- Ô thêm hành động mới trực tiếp -->
-                <div class="add-activity-box">
-                    <div class="add-act-title" id="txtAddBoxTitle">
-                        <span>➕</span>
-                        <span>Thêm hoạt động mới vào danh sách</span>
-                    </div>
-                    <div class="add-act-row">
-                        <input type="text" class="add-act-input" id="newActInput" placeholder="Ví dụ: Đạp xe, Cầu lông...">
-                        <button class="btn-add-act" onclick="saveNewActivity()">
-                            <span id="txtBtnSaveAct">Lưu & Chọn</span>
-                        </button>
-                    </div>
-                </div>
-            </div>
+        <div class="vals">
+          <div class="val-row"><b>Acc (g)</b><span id="accReadout">+0.000  +0.000  +1.000</span></div>
+          <div class="val-row"><b>Gyro (dps)</b><span id="gyrReadout">+0.0  +0.0  +0.0</span></div>
+          <div class="val-row"><b>Mag (µT)</b><span id="magReadout">+0.0  +0.0  +0.0</span></div>
         </div>
+      </div>
 
-        <!-- MODAL THÊM NGƯỜI THỰC HIỆN MỚI (KHÔNG GIỚI HẠN) -->
-        <div class="modal-overlay" id="addUserModal" onclick="handleAddUserOverlayClick(event)">
-            <div class="modal-box">
-                <div class="modal-title" id="txtAddUserTitle">👤 Thêm Người Thực Hiện Mới</div>
-                <div class="modal-desc" id="txtAddUserDesc">Nhập tên hoặc mã định danh cho thành viên mới (hỗ trợ nhiều người, không giới hạn):</div>
-                <input type="text" class="modal-input" id="newUserInput" placeholder="Ví dụ: Nam, Thảo, User 05...">
-                <div class="modal-actions">
-                    <button class="modal-btn modal-btn-cancel" onclick="closeAddUserModal()" id="btnCancelUser">Hủy</button>
-                    <button class="modal-btn modal-btn-save" onclick="saveNewUser()" id="btnSaveUser">Lưu & Chọn</button>
-                </div>
-            </div>
-        </div>
+      <p class="note">Mẹo: Bấm Bắt đầu → thực hiện đều động tác <b>15–30 giây</b> → bấm Dừng.<br/>Thu xong sang tab <b>Tệp Đã Thu</b> bấm <b>TẢI ZIP</b> gửi lên máy tính.</p>
     </div>
 
-    <script>
-        let currentLang = 'vi';
-        let isRecording = false;
-        let currentActivity = "walking";
-        let sampleCount = 0;
-        let recordedRows = [];
-        let startTime = 0;
-        let startTimeStr = "";
-        let timer = null;
-        let storedFiles = [];
+    <!-- TAB 2: TỆP ĐÃ THU -->
+    <div id="viewFiles" style="display:none;flex-direction:column;gap:12px;">
+      <div class="header">
+        <div>
+          <h1>📁 Tệp Đã Thu</h1>
+          <small>Lưu trên máy này · Tải 1 file ZIP gửi về PC</small>
+        </div>
+      </div>
 
-        // Quản lý người thực hiện (Subject / Users) - Không giới hạn
-        let users = [
-            { id: "user01", name: "Khoa (User 01)" },
-            { id: "user02", name: "User 02" },
-            { id: "user03", name: "User 03" },
-            { id: "user04", name: "User 04" }
+      <div class="zip-card">
+        <div>
+          <div style="font-weight:800;font-size:15px;">Trọn bộ dữ liệu 3 nhãn</div>
+          <div style="font-size:12px;opacity:0.85;">Đang lưu: <b id="fileCount">0</b> file CSV</div>
+        </div>
+        <button class="btn-zip" onclick="downloadAllZip()">📦 TẢI ZIP</button>
+      </div>
+
+      <div id="filesList" style="display:flex;flex-direction:column;gap:9px;"></div>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <div class="nav-btn active" id="navRecord" onclick="switchTab('record')">
+      <span class="ni">⏺</span>
+      <span>Thu Dữ Liệu</span>
+    </div>
+    <div class="nav-btn" id="navFiles" onclick="switchTab('files')">
+      <span class="ni">📁</span>
+      <span>Tệp Đã Thu</span>
+    </div>
+  </div>
+
+  <script>
+    const G = 9.80665;
+    const STORE_KEY = 'imu_3act_files_v1';
+    const ACT_META = {
+      still:      { icon: '🟢', name: 'Để yên' },
+      up_down:    { icon: '↕️', name: 'Đưa lên đưa xuống' },
+      shake_side: { icon: '↔️', name: 'Lắc ngang' },
+    };
+
+    let currentAct = 'still';
+    let plotMode = 'acc';
+    let isRecording = false;
+    let recRows = [];
+    let recStartMs = 0;
+    let recStartStr = '';
+    let timer = null;
+    let hzCount = 0;
+    let curAcc = [0, 0, 1];
+    let curLacc = [0, 0, 0];
+    let curGyr = [0, 0, 0];
+    let curMag = [0, 0, 0];
+    let storedFiles = [];
+
+    try {
+      const raw = localStorage.getItem(STORE_KEY);
+      if (raw) storedFiles = JSON.parse(raw);
+    } catch (e) {}
+
+    function saveStore() {
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(storedFiles)); }
+      catch (e) { alert('⚠️ Bộ nhớ trình duyệt đầy, hãy tải ZIP rồi xóa bớt file cũ!'); }
+    }
+
+    function cleanPerson() {
+      return (document.getElementById('personInput').value || 'person01')
+        .trim().toLowerCase().replace(/\s+/g, '_').replace(/[^a-z0-9_-]/g, '') || 'person01';
+    }
+
+    function updatePreview() {
+      document.getElementById('filePreview').innerText = `📄 ${currentAct}_${cleanPerson()}_*.csv`;
+    }
+    document.getElementById('personInput').addEventListener('input', updatePreview);
+
+    function selectAct(act, btn) {
+      if (isRecording) { alert('⚠️ Vui lòng bấm DỪNG thu trước khi đổi hành động!'); return; }
+      currentAct = act;
+      document.querySelectorAll('.act-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('topTitle').innerText = `${ACT_META[act].icon} ${ACT_META[act].name}`;
+      updatePreview();
+    }
+
+    function setPlot(mode) {
+      plotMode = mode;
+      document.getElementById('tabAcc').classList.toggle('active', mode === 'acc');
+      document.getElementById('tabGyr').classList.toggle('active', mode === 'gyro');
+    }
+
+    function switchTab(tab) {
+      document.getElementById('viewRecord').style.display = tab === 'record' ? 'flex' : 'none';
+      document.getElementById('viewFiles').style.display = tab === 'files' ? 'flex' : 'none';
+      document.getElementById('navRecord').classList.toggle('active', tab === 'record');
+      document.getElementById('navFiles').classList.toggle('active', tab === 'files');
+      if (tab === 'files') renderFiles();
+    }
+
+    function fmtClock(d) {
+      return [d.getHours(), d.getMinutes(), d.getSeconds()].map(v => String(v).padStart(2, '0')).join(':');
+    }
+    function fmtDur(ms) {
+      const s = ms / 1000;
+      return `${String(Math.floor(s / 60)).padStart(2, '0')}:${(s % 60).toFixed(1).padStart(4, '0')}`;
+    }
+    function fmtNum(v, d = 3) {
+      const n = Number(v) || 0;
+      return (n >= 0 ? '+' : '') + n.toFixed(d);
+    }
+
+    setInterval(() => {
+      if (!isRecording) document.getElementById('clockVal').innerText = fmtClock(new Date());
+    }, 1000);
+    document.getElementById('clockVal').innerText = fmtClock(new Date());
+
+    // Đồ thị sóng Time Series
+    const canvas = document.getElementById('tsCanvas');
+    const ctx = canvas.getContext('2d');
+    const MAX_PTS = 140;
+    const waveBuf = [];
+    function resizeCanvas() {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = (rect.width || 360) * dpr;
+      canvas.height = 115 * dpr;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function drawWave() {
+      const W = canvas.width, H = canvas.height;
+      const dpr = window.devicePixelRatio || 1;
+      ctx.clearRect(0, 0, W, H);
+      ctx.strokeStyle = 'rgba(243, 235, 221, 0.16)';
+      ctx.lineWidth = 1 * dpr;
+      ctx.beginPath(); ctx.moveTo(0, H / 2); ctx.lineTo(W, H / 2); ctx.stroke();
+
+      if (waveBuf.length > 1) {
+        const scaleMax = plotMode === 'acc' ? 2.5 : 220;
+        const colors = ['#FF6A1F', '#79F2C0', '#60A5FA'];
+        const key = plotMode === 'acc' ? 'acc' : 'gyr';
+        for (let c = 0; c < 3; c++) {
+          ctx.strokeStyle = colors[c];
+          ctx.lineWidth = 1.8 * dpr;
+          ctx.beginPath();
+          for (let i = 0; i < waveBuf.length; i++) {
+            const x = (i / (MAX_PTS - 1)) * W;
+            const y = H / 2 - (waveBuf[i][key][c] / scaleMax) * (H * 0.44);
+            const cy = Math.max(2, Math.min(H - 2, y));
+            if (i === 0) ctx.moveTo(x, cy); else ctx.lineTo(x, cy);
+          }
+          ctx.stroke();
+        }
+      }
+      requestAnimationFrame(drawWave);
+    }
+    drawWave();
+
+    // Lắng nghe cảm biến thật trên điện thoại
+    if (window.DeviceMotionEvent) {
+      window.addEventListener('devicemotion', (e) => {
+        hzCount++;
+        if (e.accelerationIncludingGravity && e.accelerationIncludingGravity.x !== null) {
+          curAcc = [
+            (e.accelerationIncludingGravity.x || 0) / G,
+            (e.accelerationIncludingGravity.y || 0) / G,
+            (e.accelerationIncludingGravity.z || 0) / G,
+          ];
+        }
+        if (e.acceleration && e.acceleration.x !== null) {
+          curLacc = [
+            e.acceleration.x || 0,
+            e.acceleration.y || 0,
+            e.acceleration.z || 0,
+          ];
+        }
+        if (e.rotationRate) {
+          curGyr = [
+            e.rotationRate.alpha || 0,
+            e.rotationRate.beta || 0,
+            e.rotationRate.gamma || 0,
+          ];
+        }
+
+        waveBuf.push({ acc: curAcc.slice(), gyr: curGyr.slice() });
+        if (waveBuf.length > MAX_PTS) waveBuf.shift();
+
+        document.getElementById('accReadout').innerText = `${fmtNum(curAcc[0])}  ${fmtNum(curAcc[1])}  ${fmtNum(curAcc[2])}`;
+        document.getElementById('gyrReadout').innerText = `${fmtNum(curGyr[0],1)}  ${fmtNum(curGyr[1],1)}  ${fmtNum(curGyr[2],1)}`;
+        document.getElementById('magReadout').innerText = `${fmtNum(curMag[0],1)}  ${fmtNum(curMag[1],1)}  ${fmtNum(curMag[2],1)}`;
+
+        if (isRecording) {
+          recRows.push([
+            Date.now(),
+            curAcc[0].toFixed(4), curAcc[1].toFixed(4), curAcc[2].toFixed(4),
+            curLacc[0].toFixed(4), curLacc[1].toFixed(4), curLacc[2].toFixed(4),
+            curGyr[0].toFixed(2), curGyr[1].toFixed(2), curGyr[2].toFixed(2),
+            curMag[0].toFixed(2), curMag[1].toFixed(2), curMag[2].toFixed(2),
+            currentAct,
+          ].join(','));
+        }
+      }, true);
+    }
+
+    if (window.DeviceOrientationEvent) {
+      window.addEventListener('deviceorientation', (e) => {
+        if (e.alpha !== null) {
+          curMag = [
+            (e.gamma || 0) * 0.5,
+            (e.beta || 0) * 0.5,
+            (e.alpha || 0) * 0.2 - 40,
+          ];
+        }
+      }, true);
+    }
+
+    setInterval(() => {
+      const badge = document.getElementById('hzBadge');
+      badge.innerText = isRecording ? `REC · ${hzCount} Hz` : `${hzCount} Hz`;
+      badge.classList.toggle('rec', isRecording);
+      hzCount = 0;
+    }, 1000);
+
+    async function toggleRecord() {
+      const btn = document.getElementById('btnRecord');
+      const txt = document.getElementById('btnRecordText');
+
+      if (!isRecording) {
+        // Hỗ trợ xin quyền iOS Safari nếu cần
+        if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+          try { await DeviceMotionEvent.requestPermission(); } catch (e) {}
+        }
+        isRecording = true;
+        recRows = [
+          'timestamp_ms,accX_g,accY_g,accZ_g,laccX_ms2,laccY_ms2,laccZ_ms2,gyrX_dps,gyrY_dps,gyrZ_dps,magX_uT,magY_uT,magZ_uT,activity'
         ];
-        let currentSubject = "user01";
+        const now = new Date();
+        recStartMs = now.getTime();
+        recStartStr = fmtClock(now);
+        document.getElementById('clockVal').innerText = recStartStr;
+        btn.classList.add('recording');
+        txt.innerText = '■ DỪNG & LƯU (00:00.0)';
 
-        // Danh sách hoạt động đầy đủ + lưu hoạt động tùy chỉnh
-        let activities = [
-            { id: "walking",  icon: "🚶", vi: "Đi bộ",     en: "Walking" },
-            { id: "running",  icon: "🏃", vi: "Chạy",      en: "Running" },
-            { id: "jumping",  icon: "🦘", vi: "Nhảy",      en: "Jumping" },
-            { id: "sitting",  icon: "🪑", vi: "Ngồi",      en: "Sitting" },
-            { id: "standing", icon: "🧍", vi: "Đứng",      en: "Standing" },
-            { id: "stairs",   icon: "🪜", vi: "Leo thang", en: "Stairs" },
-            { id: "lying",    icon: "🛌", vi: "Nằm",       en: "Lying" }
-        ];
+        timer = setInterval(() => {
+          const d = fmtDur(Date.now() - recStartMs);
+          document.getElementById('timeVal').innerText = d;
+          document.getElementById('sampleVal').innerText = Math.max(0, recRows.length - 1);
+          txt.innerText = `■ DỪNG & LƯU (${d})`;
+        }, 100);
+      } else {
+        isRecording = false;
+        clearInterval(timer);
+        btn.classList.remove('recording');
+        txt.innerText = '● BẮT ĐẦU THU DỮ LIỆU';
 
-        // Khôi phục dữ liệu từ localStorage
-        try {
-            const saved = localStorage.getItem('icslab_imu_files');
-            if (saved) storedFiles = JSON.parse(saved);
+        const nSamples = Math.max(0, recRows.length - 1);
+        const durSec = ((Date.now() - recStartMs) / 1000).toFixed(1);
+        const stamp = new Date().toISOString().replace(/[-:T]/g, '').slice(0, 15);
+        const fname = `${currentAct}_${cleanPerson()}_${stamp}.csv`;
 
-            const savedActs = localStorage.getItem('icslab_custom_acts');
-            if (savedActs) {
-                const customList = JSON.parse(savedActs);
-                customList.forEach(c => {
-                    if (!activities.some(a => a.id === c.id)) activities.push(c);
-                });
-            }
-
-            const savedUsers = localStorage.getItem('icslab_custom_users');
-            if (savedUsers) {
-                const customUsers = JSON.parse(savedUsers);
-                customUsers.forEach(u => {
-                    if (!users.some(existing => existing.id === u.id)) users.push(u);
-                });
-            }
-        } catch (e) {}
-
-        function saveToLocalStorage() {
-            try {
-                localStorage.setItem('icslab_imu_files', JSON.stringify(storedFiles));
-            } catch (e) {}
+        if (nSamples === 0) {
+          alert('⚠️ Không nhận được mẫu cảm biến nào! Hãy mở bằng trình duyệt Chrome trên điện thoại qua link HTTPS GitHub Pages.');
+        } else {
+          storedFiles.unshift({
+            name: fname,
+            activity: currentAct,
+            person: cleanPerson(),
+            samples: nSamples,
+            duration: durSec,
+            recordedAt: recStartStr,
+            content: recRows.join('\n'),
+          });
+          saveStore();
+          alert(`✅ Đã lưu ${nSamples} mẫu (${durSec}s)!\nFile: ${fname}`);
         }
-
-        const i18n = {
-            vi: {
-                menuBtn: "Hoạt động",
-                drawerTitle: "🎯 Chọn hoạt động",
-                drawerSubtitle: "Chạm để chọn hoặc thêm hành động mới",
-                addBoxTitle: "Thêm hoạt động mới vào danh sách",
-                addInputPlaceholder: "Ví dụ: Đạp xe, Cầu lông...",
-                btnSaveAct: "Lưu & Chọn",
-                card1Title: "👤 THIẾT LẬP NGƯỜI THỰC HIỆN",
-                btnAddUser: "➕ Thêm người",
-                lblSubject: "Người thực hiện phiên thu:",
-                addNewUserOpt: "➕ Thêm người mới...",
-                addUserTitle: "👤 Thêm Người Thực Hiện Mới",
-                addUserDesc: "Nhập tên hoặc mã định danh (hỗ trợ nhiều người, không giới hạn):",
-                addUserPlaceholder: "Ví dụ: Nam, Thảo, User 05...",
-                btnCancel: "Hủy",
-                btnSave: "Lưu & Chọn",
-                btnRecordStart: "BẮT ĐẦU THU DỮ LIỆU",
-                btnRecordStop: "DỪNG & LƯU",
-                terminalHeader: "CẢM BIẾN · REDMI NOTE 13 PRO",
-                statusReady: "SẴN SÀNG",
-                statusRec: "ĐANG THU",
-                lblDurationTitle: "⏱ Thời gian thu",
-                lblStepsTitle: "👣 Số bước",
-                lblClockReady: "🕒 Giờ hiện tại",
-                lblClockRec: "🕒 Bắt đầu lúc",
-                tsTitle: "SÓNG CHUỖI THỜI GIAN · LACC",
-                recNotStarted: "Chưa bắt đầu",
-                recInProgress: "Đang ghi dữ liệu...",
-                descLacc: "Gia tốc tuyến tính",
-                descGyro: "Vận tốc góc xoay",
-                descMagn: "Từ trường hướng",
-                sampleCountText: "Đã ghi: ",
-                samplesUnit: " mẫu",
-                navRecord: "Thu Dữ Liệu",
-                navFiles: "Tệp Đã Thu",
-                filesTitle: "📂 Quản Lý Tệp Đã Thu",
-                zipHeader: "Trọn bộ dữ liệu",
-                zipSub: "Đang lưu: ",
-                btnZip: "📦 TẢI FILE ZIP",
-                emptyNotice: "Chưa có tệp nào được ghi.<br>Hãy bấm 'Bắt đầu thu' ở tab trước!",
-                badgeActive: "Đang chọn",
-                alertSaved: "✅ Đã ghi thành công",
-                alertCantSwitchWhileRec: "⚠️ Vui lòng bấm DỪNG thu trước khi đổi hoạt động!"
-            },
-            en: {
-                menuBtn: "Activity",
-                drawerTitle: "🎯 Select Activity",
-                drawerSubtitle: "Tap to select or add new activity",
-                addBoxTitle: "Add custom activity to list",
-                addInputPlaceholder: "E.g.: Cycling, Badminton...",
-                btnSaveAct: "Save & Pick",
-                card1Title: "👤 SUBJECT / PARTICIPANT SETTING",
-                btnAddUser: "➕ Add Person",
-                lblSubject: "Session Participant:",
-                addNewUserOpt: "➕ Add new participant...",
-                addUserTitle: "👤 Add New Participant",
-                addUserDesc: "Enter participant name or code (supports unlimited users):",
-                addUserPlaceholder: "E.g.: Alice, Bob, User 05...",
-                btnCancel: "Cancel",
-                btnSave: "Save & Pick",
-                btnRecordStart: "START RECORDING",
-                btnRecordStop: "STOP & SAVE",
-                terminalHeader: "SENSOR · REDMI NOTE 13 PRO",
-                statusReady: "READY",
-                statusRec: "RECORDING",
-                lblDurationTitle: "⏱ Duration",
-                lblStepsTitle: "👣 Steps",
-                lblClockReady: "🕒 Current Time",
-                lblClockRec: "🕒 Started At",
-                tsTitle: "TIME SERIES WAVEFORM · LACC",
-                recNotStarted: "Idle",
-                recInProgress: "Recording stream...",
-                descLacc: "Linear Acceleration",
-                descGyro: "Angular Velocity",
-                descMagn: "Magnetic Field",
-                sampleCountText: "Recorded: ",
-                samplesUnit: " samples",
-                navRecord: "Record",
-                navFiles: "Files History",
-                filesTitle: "📂 Dataset Explorer",
-                zipHeader: "Complete Dataset",
-                zipSub: "Total stored: ",
-                btnZip: "📦 DOWNLOAD ZIP",
-                emptyNotice: "No files recorded yet.<br>Click 'Start Recording' on the first tab!",
-                badgeActive: "Selected",
-                alertSaved: "✅ Successfully recorded",
-                alertCantSwitchWhileRec: "⚠️ Please STOP recording before changing activity!"
-            }
-        };
-
-        function formatClock(dateObj) {
-            const hh = String(dateObj.getHours()).padStart(2, '0');
-            const mm = String(dateObj.getMinutes()).padStart(2, '0');
-            const ss = String(dateObj.getSeconds()).padStart(2, '0');
-            return `${hh}:${mm}:${ss}`;
-        }
-
-        function formatDuration(ms) {
-            const totalSec = ms / 1000;
-            const mins = Math.floor(totalSec / 60);
-            const secs = (totalSec % 60).toFixed(1).padStart(4, '0');
-            return `${String(mins).padStart(2, '0')}:${secs}`;
-        }
-
-        // Cập nhật đồng hồ thời gian thực
-        setInterval(() => {
-            if (!isRecording) {
-                document.getElementById('clockCounter').innerText = formatClock(new Date());
-            }
-        }, 1000);
-        document.getElementById('clockCounter').innerText = formatClock(new Date());
-
-        // Quản lý người thực hiện (Subject list)
-        function renderUsersList() {
-            const select = document.getElementById('subjectSelect');
-            select.innerHTML = '';
-            const lang = i18n[currentLang];
-
-            users.forEach(u => {
-                const opt = document.createElement('option');
-                opt.value = u.id;
-                opt.innerText = u.name;
-                if (u.id === currentSubject) opt.selected = true;
-                select.appendChild(opt);
-            });
-
-            const addOpt = document.createElement('option');
-            addOpt.value = "__add_new__";
-            addOpt.innerText = lang.addNewUserOpt;
-            select.appendChild(addOpt);
-
-            updateFileName();
-        }
-
-        function onSubjectChange() {
-            const select = document.getElementById('subjectSelect');
-            if (select.value === '__add_new__') {
-                select.value = currentSubject;
-                openAddUserModal();
-                return;
-            }
-            currentSubject = select.value;
-            updateFileName();
-        }
-
-        function openAddUserModal() {
-            if (isRecording) {
-                alert(i18n[currentLang].alertCantSwitchWhileRec);
-                return;
-            }
-            document.getElementById('addUserModal').style.display = 'flex';
-            const input = document.getElementById('newUserInput');
-            input.value = '';
-            setTimeout(() => input.focus(), 150);
-        }
-
-        function closeAddUserModal() {
-            document.getElementById('addUserModal').style.display = 'none';
-        }
-
-        function handleAddUserOverlayClick(e) {
-            if (e.target.id === 'addUserModal') closeAddUserModal();
-        }
-
-        function saveNewUser() {
-            const input = document.getElementById('newUserInput');
-            const val = input.value.trim();
-            if (!val) return;
-
-            const nextNum = users.length + 1;
-            const slug = val.toLowerCase().replace(/[\s\W]+/g, '_');
-            const cleanId = `user${String(nextNum).padStart(2, '0')}_${slug}`;
-
-            const displayName = /user\s*\d+/i.test(val) ? val : `${val} (User ${nextNum})`;
-
-            const newUserObj = {
-                id: cleanId,
-                name: displayName
-            };
-
-            users.push(newUserObj);
-            try {
-                const savedUsers = JSON.parse(localStorage.getItem('icslab_custom_users') || '[]');
-                savedUsers.push(newUserObj);
-                localStorage.setItem('icslab_custom_users', JSON.stringify(savedUsers));
-            } catch (e) {}
-
-            currentSubject = cleanId;
-            renderUsersList();
-            closeAddUserModal();
-        }
-
-        // Render toàn bộ các hoạt động vào bảng chọn (Drawer)
-        function renderActivitiesGrid() {
-            const grid = document.getElementById('activitiesGrid');
-            grid.innerHTML = '';
-            const lang = i18n[currentLang];
-
-            activities.forEach(act => {
-                const label = currentLang === 'vi' ? act.vi : act.en;
-                const isActive = act.id === currentActivity;
-
-                const card = document.createElement('div');
-                card.className = 'activity-card' + (isActive ? ' active' : '');
-                card.onclick = () => selectActivity(act.id);
-                card.innerHTML = `
-                    <span class="act-icon">${act.icon}</span>
-                    <div class="act-info">
-                        <span class="act-name">${label}</span>
-                        ${isActive ? `<span class="act-check">✓ ${lang.badgeActive}</span>` : ''}
-                    </div>
-                `;
-                grid.appendChild(card);
-            });
-
-            updateTopActivityTitle();
-        }
-
-        // Cập nhật chữ trên thanh tiêu đề trên cùng thay thế cho IMU Motion Web
-        function updateTopActivityTitle() {
-            const act = activities.find(a => a.id === currentActivity) || activities[0];
-            const label = currentLang === 'vi' ? act.vi : act.en;
-            document.getElementById('topActivityTitle').innerText = `${act.icon} ${label}`;
-        }
-
-        // Mở Bảng Chọn Hoạt Động (Drawer) khi bấm vào ☰ hoặc bấm vào dòng tiêu đề trên cùng
-        function openActivityDrawer() {
-            if (isRecording) {
-                alert(i18n[currentLang].alertCantSwitchWhileRec);
-                return;
-            }
-            renderActivitiesGrid();
-            document.getElementById('activityDrawerOverlay').style.display = 'flex';
-        }
-
-        // Đóng Bảng Chọn
-        function closeActivityDrawer() {
-            document.getElementById('activityDrawerOverlay').style.display = 'none';
-        }
-
-        function handleDrawerOverlayClick(e) {
-            if (e.target.id === 'activityDrawerOverlay') {
-                closeActivityDrawer();
-            }
-        }
-
-        // Khi người dùng bấm chọn 1 hoạt động trong menu ☰
-        function selectActivity(actId) {
-            currentActivity = actId;
-            renderActivitiesGrid();
-            updateFileName();
-            closeActivityDrawer();
-        }
-
-        // Lưu hoạt động mới người dùng tự nhập
-        function saveNewActivity() {
-            const input = document.getElementById('newActInput');
-            const val = input.value.trim();
-            if (!val) return;
-
-            const id = val.toLowerCase().replace(/[\s\W]+/g, '_');
-            const existing = activities.find(a => a.id === id);
-            if (!existing) {
-                const newAct = { id: id, icon: "⭐", vi: val, en: val };
-                activities.push(newAct);
-                try {
-                    const savedCustom = JSON.parse(localStorage.getItem('icslab_custom_acts') || '[]');
-                    savedCustom.push(newAct);
-                    localStorage.setItem('icslab_custom_acts', JSON.stringify(savedCustom));
-                } catch (e) {}
-            }
-
-            input.value = '';
-            currentActivity = id;
-            renderActivitiesGrid();
-            updateFileName();
-            closeActivityDrawer();
-        }
-
-        // Bật / tắt chuyển ngôn ngữ VI / EN
-        function toggleLanguage() {
-            currentLang = (currentLang === 'vi') ? 'en' : 'vi';
-            document.getElementById('optVI').classList.toggle('active', currentLang === 'vi');
-            document.getElementById('optEN').classList.toggle('active', currentLang === 'en');
-            applyLanguage();
-        }
-
-        function applyLanguage() {
-            const lang = i18n[currentLang];
-            document.getElementById('txtMenuBtn').innerText = lang.menuBtn;
-            document.getElementById('txtDrawerTitle').innerText = lang.drawerTitle;
-            document.getElementById('txtDrawerSubtitle').innerText = lang.drawerSubtitle;
-            document.getElementById('txtAddBoxTitle').children[1].innerText = lang.addBoxTitle;
-            document.getElementById('newActInput').placeholder = lang.addInputPlaceholder;
-            document.getElementById('txtBtnSaveAct').innerText = lang.btnSaveAct;
-
-            document.getElementById('txtCard1Title').innerText = lang.card1Title;
-            document.getElementById('btnAddUserHeader').innerText = lang.btnAddUser;
-            document.getElementById('lblSubject').innerText = lang.lblSubject;
-            document.getElementById('txtAddUserTitle').innerText = lang.addUserTitle;
-            document.getElementById('txtAddUserDesc').innerText = lang.addUserDesc;
-            document.getElementById('newUserInput').placeholder = lang.addUserPlaceholder;
-            document.getElementById('btnCancelUser').innerText = lang.btnCancel;
-            document.getElementById('btnSaveUser').innerText = lang.btnSave;
-
-            document.getElementById('txtTsTitle').innerText = lang.tsTitle;
-
-            if (!isRecording) {
-                document.getElementById('btnRecordText').innerText = lang.btnRecordStart;
-                document.getElementById('lblClockTitle').innerText = lang.lblClockReady;
-                document.getElementById('recStartStamp').innerText = lang.recNotStarted;
-            } else {
-                const elapsed = formatDuration(Date.now() - startTime);
-                document.getElementById('btnRecordText').innerText = `${lang.btnRecordStop} (${elapsed})`;
-                document.getElementById('lblClockTitle').innerText = lang.lblClockRec;
-                document.getElementById('recStartStamp').innerText = lang.recInProgress;
-            }
-
-            document.getElementById('txtTerminalHeader').innerText = lang.terminalHeader;
-            document.getElementById('lblDurationTitle').innerText = lang.lblDurationTitle;
-            document.getElementById('lblStepsTitle').innerText = lang.lblStepsTitle;
-            document.getElementById('descLacc').innerText = lang.descLacc;
-            document.getElementById('descGyro').innerText = lang.descGyro;
-            document.getElementById('descMagn').innerText = lang.descMagn;
-            document.getElementById('sampleCounter').innerText = `${lang.sampleCountText}${sampleCount}${lang.samplesUnit}`;
-
-            document.getElementById('lblNavRecord').innerText = lang.navRecord;
-            document.getElementById('lblNavFiles').innerText = lang.navFiles;
-            document.getElementById('txtFilesTitle').innerText = lang.filesTitle;
-            document.getElementById('txtZipHeader').innerText = lang.zipHeader;
-            document.getElementById('txtZipSub').innerHTML = `${lang.zipSub}<span id="filesCountBadge">${storedFiles.length}</span> CSV`;
-            document.getElementById('lblBtnZip').innerText = lang.btnZip;
-            document.getElementById('emptyFilesNotice').innerHTML = lang.emptyNotice;
-
-            renderUsersList();
-            renderActivitiesGrid();
-            updateSensorRateBadge();
-        }
-
-        // =======================================================
-        // ĐỒ THỊ CHUỖI THỜI GIAN (REAL-TIME TIME SERIES GRAPH)
-        // =======================================================
-        const tsCanvas = document.getElementById('tsCanvas');
-        const tsCtx = tsCanvas ? tsCanvas.getContext('2d') : null;
-        const maxPoints = 120; // 120 điểm trôi tương ứng ~2 giây dữ liệu
-        let tsBuffer = [];
-
-        function initCanvasSize() {
-            if (!tsCanvas) return;
-            const rect = tsCanvas.getBoundingClientRect();
-            const dpr = window.devicePixelRatio || 1;
-            tsCanvas.width = (rect.width || 380) * dpr;
-            tsCanvas.height = 85 * dpr;
-        }
-        window.addEventListener('resize', initCanvasSize);
-
-        function pushTimeSeriesPoint(x, y, z) {
-            tsBuffer.push({ x: parseFloat(x) || 0, y: parseFloat(y) || 0, z: parseFloat(z) || 0 });
-            if (tsBuffer.length > maxPoints) {
-                tsBuffer.shift();
-            }
-        }
-
-        // Tạo sẵn baseline dữ liệu tĩnh ban đầu
-        for (let i = 0; i < maxPoints; i++) {
-            tsBuffer.push({ x: 0, y: 0, z: 0 });
-        }
-
-        function drawTimeSeries() {
-            if (!tsCanvas || !tsCtx) return;
-            const w = tsCanvas.width;
-            const h = tsCanvas.height;
-            const dpr = window.devicePixelRatio || 1;
-
-            tsCtx.clearRect(0, 0, w, h);
-
-            // Đường trung tâm 0 m/s²
-            const midY = h / 2;
-            tsCtx.strokeStyle = 'rgba(243, 235, 221, 0.2)';
-            tsCtx.lineWidth = 1 * dpr;
-            tsCtx.beginPath();
-            tsCtx.moveTo(0, midY);
-            tsCtx.lineTo(w, midY);
-            tsCtx.stroke();
-
-            // Đường biên tham chiếu trên dưới (+-10 m/s²)
-            tsCtx.strokeStyle = 'rgba(243, 235, 221, 0.08)';
-            tsCtx.beginPath();
-            tsCtx.moveTo(0, h * 0.15);
-            tsCtx.lineTo(w, h * 0.15);
-            tsCtx.moveTo(0, h * 0.85);
-            tsCtx.lineTo(w, h * 0.85);
-            tsCtx.stroke();
-
-            if (tsBuffer.length < 2) {
-                requestAnimationFrame(drawTimeSeries);
-                return;
-            }
-
-            const scale = (h * 0.35) / 10; // 10 m/s² ứng với 35% chiều cao canvas
-            const stepX = w / (maxPoints - 1);
-
-            function plotLine(color, key) {
-                tsCtx.strokeStyle = color;
-                tsCtx.lineWidth = 1.8 * dpr;
-                tsCtx.lineJoin = 'round';
-                tsCtx.lineCap = 'round';
-                tsCtx.beginPath();
-                for (let i = 0; i < tsBuffer.length; i++) {
-                    const px = i * stepX;
-                    const val = tsBuffer[i][key];
-                    const py = midY - (val * scale);
-                    const clampedPy = Math.max(2 * dpr, Math.min(h - 2 * dpr, py));
-                    if (i === 0) tsCtx.moveTo(px, clampedPy);
-                    else tsCtx.lineTo(px, clampedPy);
-                }
-                tsCtx.stroke();
-            }
-
-            plotLine('#FF6A1F', 'x'); // Trục X: Cam hoàng hôn
-            plotLine('#79f2c0', 'y'); // Trục Y: Xanh ngọc
-            plotLine('#64B5F6', 'z'); // Trục Z: Xanh dương
-
-            requestAnimationFrame(drawTimeSeries);
-        }
-
-        let curAcc = [0, 0, 0];
-        let curLacc = [0, 0, 0];
-        let curGyro = [0, 0, 0];
-        let curMagn = [-18.4, 32.1, -44.5];
-        let hzCounter = 0;
-        let currentHz = 0;
-
-        // Bộ đếm bước chân thời gian thực (Peak Detection trên độ lớn LAcc)
-        let stepCount = 0;
-        let smoothedMag = 0;
-        let aboveStepThreshold = false;
-        let lastStepTime = 0;
-        const STEP_HIGH_THRESH = 1.8;
-        const STEP_LOW_THRESH = 1.1;
-        const STEP_MIN_INTERVAL_MS = 260;
-
-        function detectStep(lx, ly, lz) {
-            const mag = Math.sqrt(lx * lx + ly * ly + lz * lz);
-            smoothedMag = smoothedMag * 0.75 + mag * 0.25;
-            const nowMs = Date.now();
-            if (smoothedMag > STEP_HIGH_THRESH && !aboveStepThreshold && (nowMs - lastStepTime) > STEP_MIN_INTERVAL_MS) {
-                stepCount++;
-                aboveStepThreshold = true;
-                lastStepTime = nowMs;
-                document.getElementById('stepCounter').innerText = stepCount;
-            } else if (smoothedMag < STEP_LOW_THRESH) {
-                aboveStepThreshold = false;
-            }
-        }
-
-        function updateSensorRateBadge() {
-            const lang = i18n[currentLang];
-            const statusText = isRecording ? lang.statusRec : lang.statusReady;
-            document.getElementById('sensorRate').innerText = `${statusText} · ${currentHz} Hz`;
-        }
-
-        setInterval(() => {
-            currentHz = hzCounter;
-            hzCounter = 0;
-            updateSensorRateBadge();
-        }, 1000);
-
-        if (window.DeviceMotionEvent) {
-            window.addEventListener('devicemotion', (e) => {
-                hzCounter++;
-                if (e.accelerationIncludingGravity && e.accelerationIncludingGravity.x !== null) {
-                    curAcc = [
-                        e.accelerationIncludingGravity.x || 0,
-                        e.accelerationIncludingGravity.y || 0,
-                        e.accelerationIncludingGravity.z || 0
-                    ];
-                }
-                if (e.acceleration && e.acceleration.x !== null) {
-                    curLacc = [e.acceleration.x || 0, e.acceleration.y || 0, e.acceleration.z || 0];
-                }
-                if (e.rotationRate) {
-                    let toRad = Math.PI / 180;
-                    curGyro = [
-                        (e.rotationRate.alpha || 0) * toRad,
-                        (e.rotationRate.beta || 0) * toRad,
-                        (e.rotationRate.gamma || 0) * toRad
-                    ];
-                }
-
-                detectStep(curLacc[0], curLacc[1], curLacc[2]);
-                pushTimeSeriesPoint(curLacc[0], curLacc[1], curLacc[2]);
-                updateLiveDisplay();
-
-                if (isRecording) {
-                    let nowNs = Date.now() * 1000000;
-                    recordedRows.push([
-                        nowNs,
-                        currentActivity,
-                        curAcc[0].toFixed(4), curAcc[1].toFixed(4), curAcc[2].toFixed(4),
-                        curLacc[0].toFixed(4), curLacc[1].toFixed(4), curLacc[2].toFixed(4),
-                        curGyro[0].toFixed(4), curGyro[1].toFixed(4), curGyro[2].toFixed(4),
-                        curMagn[0].toFixed(2), curMagn[1].toFixed(2), curMagn[2].toFixed(2)
-                    ].join(','));
-                    sampleCount++;
-                }
-            }, true);
-        }
-
-        if (window.DeviceOrientationEvent) {
-            window.addEventListener('deviceorientation', (e) => {
-                if (e.alpha !== null) {
-                    curMagn = [
-                        ((e.gamma || 0) * 0.5).toFixed(2),
-                        ((e.beta || 0) * 0.5).toFixed(2),
-                        ((e.alpha || 0) * 0.2 - 40).toFixed(2)
-                    ];
-                }
-            }, true);
-        }
-
-        function formatVal(v) {
-            let num = parseFloat(v) || 0;
-            return (num >= 0 ? "+" : "") + num.toFixed(3);
-        }
-
-        function updateLiveDisplay() {
-            document.getElementById('laccX').innerText = formatVal(curLacc[0]);
-            document.getElementById('laccY').innerText = formatVal(curLacc[1]);
-            document.getElementById('laccZ').innerText = formatVal(curLacc[2]);
-
-            document.getElementById('gyroX').innerText = formatVal(curGyro[0]);
-            document.getElementById('gyroY').innerText = formatVal(curGyro[1]);
-            document.getElementById('gyroZ').innerText = formatVal(curGyro[2]);
-
-            document.getElementById('magnX').innerText = formatVal(curMagn[0]);
-            document.getElementById('magnY').innerText = formatVal(curMagn[1]);
-            document.getElementById('magnZ').innerText = formatVal(curMagn[2]);
-        }
-
-        function showTab(tab) {
-            closeActivityDrawer();
-            closeAddUserModal();
-            document.getElementById('tabRecordView').style.display = (tab === 'record') ? 'flex' : 'none';
-            document.getElementById('tabFilesView').style.display = (tab === 'files') ? 'flex' : 'none';
-            document.getElementById('navBtnRecord').classList.toggle('active', tab === 'record');
-            document.getElementById('navBtnFiles').classList.toggle('active', tab === 'files');
-            if (tab === 'files') renderFilesList();
-        }
-
-        function toggleRecord() {
-            const btn = document.getElementById('btnRecord');
-            const btnText = document.getElementById('btnRecordText');
-            const lang = i18n[currentLang];
-
-            if (!isRecording) {
-                if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
-                    DeviceMotionEvent.requestPermission();
-                }
-
-                isRecording = true;
-                sampleCount = 0;
-                stepCount = 0;
-                document.getElementById('stepCounter').innerText = '0';
-                recordedRows = [
-                    "timestamp_ns,label,accX,accY,accZ,laccX,laccY,laccZ,gyrX,gyrY,gyrZ,magX,magY,magZ"
-                ];
-                const startDate = new Date();
-                startTime = startDate.getTime();
-                startTimeStr = formatClock(startDate);
-
-                btn.classList.add('recording');
-                document.getElementById('liveIndicator').classList.add('is-rec');
-                document.getElementById('recTimeBar').classList.add('active-rec');
-                document.getElementById('lblClockTitle').innerText = lang.lblClockRec;
-                document.getElementById('clockCounter').innerText = startTimeStr;
-                document.getElementById('recStartStamp').innerText = lang.recInProgress;
-                btnText.innerText = `${lang.btnRecordStop} (00:00.0)`;
-                updateSensorRateBadge();
-
-                timer = setInterval(() => {
-                    const elapsed = formatDuration(Date.now() - startTime);
-                    document.getElementById('sampleCounter').innerText = `${lang.sampleCountText}${sampleCount}${lang.samplesUnit}`;
-                    document.getElementById('timeCounter').innerText = elapsed;
-                    btnText.innerText = `${lang.btnRecordStop} (${elapsed})`;
-                }, 100);
-
-            } else {
-                isRecording = false;
-                clearInterval(timer);
-                btn.classList.remove('recording');
-                document.getElementById('liveIndicator').classList.remove('is-rec');
-                document.getElementById('recTimeBar').classList.remove('active-rec');
-                document.getElementById('lblClockTitle').innerText = lang.lblClockReady;
-                document.getElementById('clockCounter').innerText = formatClock(new Date());
-                document.getElementById('recStartStamp').innerText = lang.recNotStarted;
-                btnText.innerText = lang.btnRecordStart;
-                updateSensorRateBadge();
-
-                const sub = currentSubject;
-                const fileName = `imu_${sub}_${currentActivity}_${Date.now()}.csv`;
-                const durationSec = ((Date.now() - startTime) / 1000).toFixed(1);
-
-                storedFiles.unshift({
-                    name: fileName,
-                    activity: currentActivity,
-                    sub: sub,
-                    samples: sampleCount,
-                    steps: stepCount,
-                    duration: durationSec,
-                    recordedAt: startTimeStr,
-                    content: recordedRows.join('\n')
-                });
-                saveToLocalStorage();
-
-                document.getElementById('filesCountBadge').innerText = storedFiles.length;
-
-                alert(`${lang.alertSaved} ${sampleCount} ${lang.samplesUnit} (${durationSec}s · 👣 ${stepCount})!\n👉 File: ${fileName}`);
-
-                sampleCount = 0;
-                stepCount = 0;
-                document.getElementById('sampleCounter').innerText = `${lang.sampleCountText}0${lang.samplesUnit}`;
-                document.getElementById('timeCounter').innerText = '00:00.0';
-                document.getElementById('stepCounter').innerText = '0';
-            }
-        }
-
-        function renderFilesList() {
-            const container = document.getElementById('savedFilesContainer');
-            const notice = document.getElementById('emptyFilesNotice');
-            document.getElementById('filesCountBadge').innerText = storedFiles.length;
-
-            if (storedFiles.length === 0) {
-                notice.style.display = 'block';
-                container.innerHTML = '';
-                container.appendChild(notice);
-                return;
-            }
-
-            notice.style.display = 'none';
-            container.innerHTML = '';
-
-            storedFiles.forEach((file, idx) => {
-                const actObj = activities.find(a => a.id === file.activity);
-                const icon = actObj ? actObj.icon : '⭐';
-                const timeInfo = file.recordedAt ? `🕒 ${file.recordedAt} · ` : '';
-                const card = document.createElement('div');
-                card.className = 'file-list-card';
-                card.innerHTML = `
-                    <div class="file-card-top">
-                        <div>
-                            <div style="font-weight: 800; color: var(--primary); font-size: 14px;">${icon} ${file.activity.toUpperCase()}</div>
-                            <div style="font-family: monospace; font-size: 11px; color: #555; word-break: break-all;">${file.name}</div>
-                        </div>
-                        <span style="background: rgba(255,106,31,0.12); color: var(--accent-orange); font-size: 10px; font-weight: 700; padding: 3px 7px; border-radius: 8px;">${file.sub.toUpperCase()}</span>
-                    </div>
-                    <div class="file-card-actions">
-                        <span style="font-size: 11px; color: #777;">${timeInfo}⏱ ${file.duration}s | ${file.samples} dòng</span>
-                        <div style="display: flex; gap: 6px;">
-                            <button class="btn-action-small" onclick="downloadSingleFile(${idx})">⬇ CSV</button>
-                            <button class="btn-action-small" style="color: #c62828;" onclick="deleteStoredFile(${idx})">🗑 Xóa</button>
-                        </div>
-                    </div>
-                `;
-                container.appendChild(card);
-            });
-        }
-
-        function downloadSingleFile(idx) {
-            const file = storedFiles[idx];
-            const blob = new Blob([file.content], { type: 'text/csv;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = file.name;
-            a.click();
-            URL.revokeObjectURL(url);
-        }
-
-        function deleteStoredFile(idx) {
-            if (confirm(currentLang === 'vi' ? "Xóa tệp này?" : "Delete this file?")) {
-                storedFiles.splice(idx, 1);
-                saveToLocalStorage();
-                renderFilesList();
-            }
-        }
-
-        function downloadAllAsZip() {
-            if (storedFiles.length === 0) {
-                alert(currentLang === 'vi' ? "⚠️ Chưa có tệp nào để nén! Hãy thu dữ liệu trước." : "⚠️ No files to zip yet!");
-                return;
-            }
-
-            const zip = new JSZip();
-            storedFiles.forEach(file => {
-                zip.file(file.name, file.content);
-            });
-
-            zip.generateAsync({ type: "blob" }).then(content => {
-                const url = URL.createObjectURL(content);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = `icslab_imu_dataset_${Date.now()}.zip`;
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-                URL.revokeObjectURL(url);
-                alert(currentLang === 'vi' ? "📦 Đã nén và tải về toàn bộ dữ liệu trong file ZIP thành công!" : "📦 Successfully downloaded ZIP archive!");
-            });
-        }
-
-        function updateFileName() {
-            const sub = currentSubject;
-            document.getElementById('filePreview').innerText = `📄 imu_${sub}_${currentActivity}.csv`;
-        }
-
-        // Khởi tạo giao diện
-        initCanvasSize();
-        drawTimeSeries();
-        renderUsersList();
-        renderActivitiesGrid();
-        updateFileName();
-        document.getElementById('filesCountBadge').innerText = storedFiles.length;
-    </script>
+        document.getElementById('timeVal').innerText = '00:00.0';
+        document.getElementById('sampleVal').innerText = '0';
+      }
+    }
+
+    function renderFiles() {
+      document.getElementById('fileCount').innerText = storedFiles.length;
+      const box = document.getElementById('filesList');
+      if (!storedFiles.length) {
+        box.innerHTML = '<div style="text-align:center;color:var(--muted);padding:36px 10px;font-size:13px;">Chưa có file nào.<br/>Quay lại tab <b>Thu Dữ Liệu</b> để ghi mẫu đầu tiên!</div>';
+        return;
+      }
+      box.innerHTML = storedFiles.map((f, i) => `
+        <div class="file-card">
+          <div class="file-top">
+            <div style="font-weight:800;color:var(--primary);font-size:14px;">${ACT_META[f.activity]?.icon || '⭐'} ${ACT_META[f.activity]?.name || f.activity}</div>
+            <span class="badge">${f.person}</span>
+          </div>
+          <div style="font-family:ui-monospace,monospace;font-size:11px;color:#444;word-break:break-all;">${f.name}</div>
+          <div class="file-bot">
+            <span>🕒 ${f.recordedAt} · ⏱ ${f.duration}s · <b>${f.samples}</b> dòng</span>
+            <div style="display:flex;gap:6px;">
+              <button class="btn-sm" onclick="downloadOne(${i})">⬇ CSV</button>
+              <button class="btn-sm" style="color:#DC2626;" onclick="deleteOne(${i})">🗑</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function downloadOne(i) {
+      const f = storedFiles[i];
+      const blob = new Blob([f.content], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = f.name; a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function deleteOne(i) {
+      if (!confirm('Xóa file này?')) return;
+      storedFiles.splice(i, 1);
+      saveStore();
+      renderFiles();
+    }
+
+    function downloadAllZip() {
+      if (!storedFiles.length) {
+        alert('⚠️ Chưa có file nào để nén!');
+        return;
+      }
+      const zip = new JSZip();
+      storedFiles.forEach(f => zip.file(f.name, f.content));
+      zip.generateAsync({ type: 'blob' }).then(blob => {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `imu_3actions_${cleanPerson()}_${Date.now()}.zip`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      });
+    }
+
+    updatePreview();
+  </script>
 </body>
 </html>
